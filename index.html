@@ -3643,8 +3643,8 @@ window.setInterval(()=>{
  window.playerUsername = "";
  window.getPlayerUsername = () => window.playerUsername || "";
 
- if (changeFromLogin) changeFromLogin.hidden = mode !== "login";
- if (createAnotherAccount) createAnotherAccount.hidden = mode !== "login";
+ if (changeFromLogin) changeFromLogin.hidden = false;
+ if (createAnotherAccount) createAnotherAccount.hidden = false;
  if (mode === "login") {
   title.textContent = "WELCOME BACK";
   copy.textContent = "Enter your password to unlock your saved Summon RNG player profile.";
