@@ -3761,9 +3761,9 @@ window.setInterval(()=>{
    const previousUsername = localStorage.getItem(USERNAME_KEY);
    const previousAuth = localStorage.getItem(AUTH_KEY);
    try {
-    localStorage.setItem(AUTH_KEY, JSON.stringify(updatedAuth));
+    storeAccount(updatedAuth);
     localStorage.setItem(USERNAME_KEY, newName);
-    const checkAuth = readStoredAuth();
+    const checkAuth = readStoredAuth(newName);
     if (localStorage.getItem(USERNAME_KEY) !== newName || !checkAuth || checkAuth.username !== newName || checkAuth.verifier !== oldAuth.verifier || checkAuth.creator !== creatorAccount) {
      throw new Error("The new username could not be verified in browser storage.");
     }
