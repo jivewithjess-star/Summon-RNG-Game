@@ -1,4 +1,13 @@
 {
   "version": 1,
-  "announcements": []
+  "announcements": [
+    {
+      "id": "2026-12-22-narration-audio-fix",
+      "published": true,
+      "category": "bug-fix",
+      "date": "December 22, 2026",
+      "title": "Narration Audio Fix",
+      "message": "Fixed the opening and ending narration audio paths. Both cutscenes now load their audio from the organized assets/audio folder."
+    }
+  ]
 }
