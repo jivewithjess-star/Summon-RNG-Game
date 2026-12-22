@@ -4927,3 +4927,99 @@ main.screen > .topbar #achievements{
 
 @media(max-width:600px){.chances-button{top:56px;left:15px;right:auto;padding:9px;font-size:8px}.chances-panel{padding:28px 13px 16px}.chances-list{grid-template-columns:1fr}.chance-row{padding:9px}}
 </style>
+
+
+<script id="summon-rng-online-leaderboard">
+(() => {
+ "use strict";
+ const API = "https://summon-rng-leaderboard.jivewithjess.workers.dev";
+ const TOKEN_KEY = "summonRngOnlineSession_v1";
+ const USER_KEY = "summonRngOnlineUsername_v1";
+ const style = document.createElement("style");
+ style.textContent = `
+ #onlineLeaderboardButton{position:fixed;left:15px;top:210px;z-index:15002;padding:10px 15px;border:1px solid #829bd7aa;border-radius:10px;background:rgba(13,24,50,.96);color:#e4edff;font-size:9px;font-weight:900;letter-spacing:1px;cursor:pointer}
+ #onlineLeaderboardPanel{position:fixed;inset:0;z-index:30000;display:none;align-items:center;justify-content:center;padding:16px;background:#020511dc;backdrop-filter:blur(8px)}
+ #onlineLeaderboardPanel.open{display:flex}
+ #onlineLeaderboardPanel .ol-card{width:min(680px,96vw);max-height:85vh;overflow:auto;padding:22px;border:1px solid #829bd7;border-radius:16px;background:#10152c;color:#eaf0ff;box-shadow:0 20px 70px #000b}
+ #onlineLeaderboardPanel h2{margin:0 0 8px;font-size:22px;letter-spacing:2px}
+ #onlineLeaderboardPanel p{color:#aab9db;font-size:12px}
+ #onlineLeaderboardPanel button,#onlineLeaderboardPanel input{font:inherit}
+ #onlineLeaderboardPanel button{padding:9px 12px;border:1px solid #829bd7;border-radius:8px;background:#202e55;color:#fff;cursor:pointer}
+ #onlineLeaderboardPanel .ol-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+ #onlineLeaderboardPanel table{width:100%;border-collapse:collapse;font-size:12px}
+ #onlineLeaderboardPanel th,#onlineLeaderboardPanel td{padding:9px 6px;border-bottom:1px solid #8195c344;text-align:left}
+ #onlineLeaderboardPanel th{color:#aebfe9;font-size:10px;letter-spacing:1px}
+ #onlineLeaderboardPanel .ol-status{min-height:18px;color:#c8d7ff}
+ `;
+ document.head.appendChild(style);
+ const button=document.createElement("button");
+ button.id="onlineLeaderboardButton";button.type="button";button.textContent="🌐 GLOBAL LEADERBOARD";
+ const panel=document.createElement("div");
+ panel.id="onlineLeaderboardPanel";
+ panel.innerHTML='<section class="ol-card" role="dialog" aria-modal="true" aria-label="Global leaderboard"><h2>GLOBAL LEADERBOARD</h2><p>Players ranked by rarest roll, then total rolls, then achievements.</p><div class="ol-actions"><button id="olConnect">CONNECT ACCOUNT</button><button id="olRefresh">REFRESH</button><button id="olClose">CLOSE</button></div><div class="ol-status" id="olStatus">Connect your player account to submit your stats.</div><div style="overflow-x:auto"><table><thead><tr><th>RANK</th><th>PLAYER</th><th>RAREST ROLL</th><th>ROLLS</th><th>ACHIEVEMENTS</th></tr></thead><tbody id="olRows"><tr><td colspan="5">Loading leaderboard…</td></tr></tbody></table></div></section>';
+ document.body.append(button,panel);
+ const $=id=>document.getElementById(id);
+ const status=message=>{$("olStatus").textContent=message;};
+ const token=()=>localStorage.getItem(TOKEN_KEY)||"";
+ async function api(path,options={}) {
+  const headers={"content-type":"application/json",...(options.headers||{})};
+  if(token())headers.authorization="Bearer "+token();
+  const response=await fetch(API+path,{...options,headers});
+  let data={};try{data=await response.json();}catch(e){}
+  if(!response.ok)throw new Error(data.error||"Request failed ("+response.status+").");
+  return data;
+ }
+ function getStats(){
+  const username=typeof window.getPlayerUsername==="function"?window.getPlayerUsername():window.playerUsername||"";
+  const tier=Number.isInteger(bestRollIndex)&&bestRollIndex>=0?tiers[bestRollIndex]:null;
+  return {username,rarestRollName:tier?tier.name:"NONE",rarestRollScore:tier?bestRollIndex:0,totalRolls:Number(total)||0,achievements:(claimed?.size||0)+(claimedMilestones?.size||0)};
+ }
+ async function submitStats(){
+  if(!token())return;
+  const stats=getStats();
+  if(!stats.username)return;
+  try{await api("/api/leaderboard/submit",{method:"POST",body:JSON.stringify({rarestRollName:stats.rarestRollName,rarestRollScore:stats.rarestRollScore,totalRolls:stats.totalRolls,achievements:stats.achievements})});}
+  catch(error){status("Stats not synced: "+error.message);}
+ }
+ async function refresh(){
+  try{
+   const data=await api("/api/leaderboard");
+   $("olRows").innerHTML="";
+   if(!data.players?.length){$("olRows").innerHTML='<tr><td colspan="5">No players have submitted scores yet.</td></tr>';return;}
+   data.players.forEach((player,index)=>{
+    const tr=document.createElement("tr");
+    [index+1,player.username,player.rarest_roll_name,Number(player.total_rolls).toLocaleString(),Number(player.achievements).toLocaleString()].forEach(value=>{const td=document.createElement("td");td.textContent=String(value);tr.appendChild(td);});
+    $("olRows").appendChild(tr);
+   });
+  }catch(error){$("olRows").innerHTML='<tr><td colspan="5">Could not load leaderboard.</td></tr>';status(error.message);}
+ }
+ async function connect(){
+  const stats=getStats();
+  if(!stats.username){status("Log in to your game account first.");return;}
+  const password=window.prompt("Enter your existing game password to connect "+stats.username+" to the global leaderboard. Your password will not be saved.");
+  if(password===null)return;
+  if(password.length<8){status("Password must be at least 8 characters.");return;}
+  status("Connecting account…");
+  try{
+   let data;
+   try{data=await api("/api/login",{method:"POST",body:JSON.stringify({username:stats.username,password})});}
+   catch(loginError){
+    data=await api("/api/register",{method:"POST",body:JSON.stringify({username:stats.username,password})});
+   }
+   localStorage.setItem(TOKEN_KEY,data.token);
+   localStorage.setItem(USER_KEY,data.username);
+   await submitStats();
+   status("Connected as "+data.username+". Your stats are synced.");
+   await refresh();
+  }catch(error){status("Could not connect: "+error.message);}
+ }
+ button.addEventListener("click",()=>{panel.classList.add("open");refresh();});
+ $("olClose").addEventListener("click",()=>panel.classList.remove("open"));
+ $("olRefresh").addEventListener("click",async()=>{await submitStats();await refresh();});
+ $("olConnect").addEventListener("click",connect);
+ panel.addEventListener("click",event=>{if(event.target===panel)panel.classList.remove("open");});
+ document.addEventListener("keydown",event=>{if(event.key==="Escape")panel.classList.remove("open");});
+ setInterval(submitStats,30000);
+ window.addEventListener("beforeunload",()=>{submitStats();});
+})();
+</script>
