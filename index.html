@@ -1801,7 +1801,7 @@ async function playAwakeningAudioWithHighlights(){
   const paragraphIndex=sentenceIndex===0?0:sentenceIndex<=4?1:sentenceIndex===5?2:sentenceIndex<=9?3:sentenceIndex===10?4:sentenceIndex===11?5:sentenceIndex===12?6:7;
   const p=paragraphs[paragraphIndex];
   if(p.childNodes.length)p.appendChild(document.createTextNode(" "));
-  const sentenceWords=sentence.split(/\\s+/);
+  const sentenceWords=sentence.split(/\s+/);
   sentenceWords.forEach((word,wordIndex)=>{
    const span=document.createElement("span");
    span.className="awakening-word";
@@ -1871,13 +1871,13 @@ async function playTrueEnding(){
  const words=[];
  sentences.forEach((sentence,sentenceIndex)=>{
   if(sentenceIndex)sub.appendChild(document.createTextNode(" "));
-  sentence.split(/\\s+/).forEach((word,wordIndex)=>{
+  sentence.split(/\s+/).forEach((word,wordIndex)=>{
    const span=document.createElement("span");
    span.className="ending-word";
    span.textContent=word;
    sub.appendChild(span);
    words.push({element:span,weight:Math.max(2,word.replace(/[^a-z]/gi,"").length)});
-   if(wordIndex<sentence.split(/\\s+/).length-1)sub.appendChild(document.createTextNode(" "));
+   if(wordIndex<sentence.split(/\s+/).length-1)sub.appendChild(document.createTextNode(" "));
   });
  });
  sub.classList.add("visible");
