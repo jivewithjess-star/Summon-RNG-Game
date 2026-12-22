@@ -728,7 +728,7 @@ html.player-setup-complete #usernameGate{display:none;}
 .true-ending .ending-guide:before{content:"✧";position:absolute;inset:-12px;text-align:center;color:#fff1b8;font-size:120px;text-shadow:0 0 28px #c7d6ff}
 .true-ending .ending-copy{padding-top:135px}
 
-#awakeningIntro{position:fixed;inset:0;z-index:60000;display:none;align-items:center;justify-content:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 45%,#252653 0,#101329 52%,#050713 100%);color:#fff;text-align:center}
+#awakeningIntro{position:fixed;inset:0;z-index:60000;display:none;align-items:flex-start;justify-content:center;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:24px;background:radial-gradient(ellipse at 50% 45%,#252653 0,#101329 52%,#050713 100%);color:#fff;text-align:center}
 #awakeningIntro.show{display:flex}
 #awakeningIntro .awakening-stars{position:absolute;inset:0;opacity:.55;pointer-events:none;background-image:radial-gradient(#fff 1px,transparent 1.7px),radial-gradient(#a9c5ff 1.3px,transparent 2px);background-size:83px 91px,151px 167px;background-position:12px 17px,57px 42px;animation:awakeningDrift 38s linear infinite}
 @keyframes awakeningDrift{to{background-position:95px 108px,208px 209px}}
@@ -736,7 +736,7 @@ html.player-setup-complete #usernameGate{display:none;}
 #awakeningIntro .awakening-rings:before,#awakeningIntro .awakening-rings:after{content:"";position:absolute;inset:9%;border:1px solid #c6d4ff33;border-radius:50%;transform:rotate(58deg) scaleX(.48)}
 #awakeningIntro .awakening-rings:after{inset:18%;transform:rotate(-48deg) scaleX(.58)}
 @keyframes awakeningSpin{to{transform:rotate(360deg)}}
-#awakeningIntro .awakening-card{position:relative;z-index:1;width:min(100%,650px);padding:clamp(28px,5vw,54px);border:1px solid #a9bdff55;border-radius:26px;background:linear-gradient(150deg,#171d3be8,#090e22ed);box-shadow:0 25px 90px #0009,0 0 55px #8daaff22}
+#awakeningIntro .awakening-card{position:relative;z-index:1;margin:auto 0;width:min(100%,650px);padding:clamp(28px,5vw,54px);border:1px solid #a9bdff55;border-radius:26px;background:linear-gradient(150deg,#171d3be8,#090e22ed);box-shadow:0 25px 90px #0009,0 0 55px #8daaff22}
 #awakeningIntro .awakening-symbol{font-size:52px;color:#eaf0ff;text-shadow:0 0 25px #b9caff,0 0 55px #819dff;margin-bottom:16px}
 #awakeningIntro .awakening-kicker{font-size:10px;font-weight:900;letter-spacing:4px;color:#b9c9f5;margin-bottom:16px}
 #awakeningIntro h1{margin:0 0 20px;font-size:clamp(27px,5vw,42px);letter-spacing:3px}
