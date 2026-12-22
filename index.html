@@ -1781,10 +1781,10 @@ async function playAwakeningAudioWithHighlights(){
  if(playResult&&typeof playResult.catch==="function"){
   try{await playResult;}catch(error){return false;}
  }
- const totalWords=lineWords.reduce((sum,line)=>sum+line.split(/\\s+/).length,0);
+ const totalWords=lineWords.reduce((sum,line)=>sum+line.split(/\s+/).length,0);
  for(let i=0;i<lineWords.length;i++){
   paragraphs.forEach((p,n)=>p.classList.toggle("spoken",n===i));
-  const duration=58600*(lineWords[i].split(/\\s+/).length/totalWords);
+  const duration=58600*(lineWords[i].split(/\s+/).length/totalWords);
   await new Promise(resolve=>setTimeout(resolve,duration));
  }
  paragraphs.forEach(p=>p.classList.add("spoken"));
