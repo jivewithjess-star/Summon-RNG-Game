@@ -784,7 +784,8 @@ html.player-setup-complete #usernameGate{display:none;}
   </div>
   <div class="username-feedback" id="usernameFeedback" role="status" aria-live="polite"></div>
   <button id="enterGameButton" type="submit">CREATE ACCOUNT &amp; ENTER</button>
-  <button id="changeUsernameFromLogin" type="button" hidden>CHANGE USERNAME</button>
+  <button id="changeUsernameFromLogin" type="button" hidden>SWITCH ACCOUNT</button>
+  <button id="createAnotherAccount" type="button" hidden>CREATE NEW ACCOUNT</button>
 
  </form>
 </div>
@@ -1339,8 +1340,11 @@ let eventLastResult="Your last event summon will appear here.";
 let eventIndexObserver=null;
 let eventRevealQueue=[];
 let eventRevealRunning=false;
-const SAVE_KEY="summonRngProgress_summon_rng_fresh_start_2026";
-const SAVE_BACKUP_KEY=SAVE_KEY+"_backup";
+const SAVE_BASE_KEY="summonRngProgress_summon_rng_fresh_start_2026";
+const PROFILE_USERNAME_KEY="summonRngPlayerUsername";
+const getProfileSaveKey=()=>{let name="";try{name=(localStorage.getItem(PROFILE_USERNAME_KEY)||"").trim().toLowerCase();}catch(error){}return name?SAVE_BASE_KEY+"_profile_"+encodeURIComponent(name):SAVE_BASE_KEY;};
+let SAVE_KEY=getProfileSaveKey();
+let SAVE_BACKUP_KEY=SAVE_KEY+"_backup";
 const SAVE_VERSION=11;
 function saveGame(){
  try{
@@ -3510,16 +3514,25 @@ window.setInterval(()=>{
    return "Please choose a respectful username. Profanity, sexual or hateful language, staff impersonation, and contact numbers aren't allowed.";
   return "";
  };
- const readStoredAuth = () => {
+ const readAuthStore = () => {
   try {
-   const raw = localStorage.getItem(AUTH_KEY);
-   if (!raw) return null;
-   const parsed = JSON.parse(raw);
-   if (!parsed || parsed.version !== 1 || typeof parsed.username !== "string" ||
-       typeof parsed.salt !== "string" || typeof parsed.verifier !== "string" ||
-       !/^[0-9a-f]{32}$/i.test(parsed.salt) || !/^[0-9a-f]{64}$/i.test(parsed.verifier)) return null;
-   return parsed;
-  } catch (error) { return null; }
+   const raw=localStorage.getItem(AUTH_KEY);
+   if(!raw)return {version:2,accounts:{}};
+   const parsed=JSON.parse(raw);
+   if(parsed&&parsed.version===2&&parsed.accounts&&typeof parsed.accounts==="object")return parsed;
+   if(parsed&&parsed.version===1&&typeof parsed.username==="string")return {version:2,accounts:{[parsed.username.toLowerCase()]:parsed}};
+   return {version:2,accounts:{}};
+  }catch(error){return {version:2,accounts:{}};}
+ };
+ const writeAuthStore = store => localStorage.setItem(AUTH_KEY,JSON.stringify({version:2,accounts:store.accounts||{}}));
+ const readStoredAuth = username => {
+  const store=readAuthStore();
+  const name=(username||(localStorage.getItem(USERNAME_KEY)||"")).trim().toLowerCase();
+  return name&&store.accounts[name]||null;
+ };
+ const storeAccount = record => {
+  const store=readAuthStore();store.accounts[record.username.toLowerCase()]=record;writeAuthStore(store);
+  return readStoredAuth(record.username);
  };
  const bytesToHex = bytes => Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("");
  const hexToBytes = hex => {
