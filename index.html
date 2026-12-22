@@ -717,14 +717,13 @@ html.player-setup-complete #usernameGate{display:none;}
 #awakeningIntro .guide-star{position:absolute;right:0;top:42px;color:#fff1b8;font-size:22px;text-shadow:0 0 16px #ffe6a0;animation:guideSpark 2s ease-in-out infinite}
 #awakeningIntro .awakening-narrator-caption{margin-top:18px;color:#aabce9;font-size:9px;letter-spacing:3px;font-weight:900}
 #awakeningIntro .awakening-story p{opacity:.28;transition:opacity .7s ease,text-shadow .7s ease}
-#awakeningIntro .awakening-word{display:inline-block;margin:0 .1em;padding:.03em .08em;border-radius:.2em;opacity:.9;color:#c4d5ff;transition:color .16s ease,text-shadow .16s ease,opacity .16s ease,transform .16s ease;will-change:transform}
+#awakeningIntro .awakening-word{display:inline-block;margin:0 .1em;padding:0;border-radius:0;opacity:1;color:#c4d5ff;font-weight:400;transition:none;text-shadow:0 0 5px #a9c5ff44}
 #awakeningIntro .awakening-word:nth-of-type(4n + 1){color:#d5baff}
 #awakeningIntro .awakening-word:nth-of-type(4n + 2){color:#9ee8ff}
 #awakeningIntro .awakening-word:nth-of-type(4n + 3){color:#ffc0e9}
 #awakeningIntro .awakening-word:nth-of-type(4n){color:#b8f2dc}
-#awakeningIntro .awakening-word.active{position:relative;z-index:3;opacity:1!important;color:#ffe7a0!important;background:none;font-weight:400;-webkit-text-fill-color:transparent;background-image:linear-gradient(100deg,#ff9bdc 0%,#c5a1ff 30%,#83eaff 65%,#b7ffd9 100%);-webkit-background-clip:text;background-clip:text;text-shadow:0 0 7px #ff8bdc99,0 0 14px #7bdcff99;transform:translateY(-2px)}
-#awakeningIntro .awakening-word.spoken{opacity:1;text-shadow:0 0 5px currentColor}
-.awakening-story p.spoken{opacity:1;text-shadow:0 0 18px #a9c5ff33}
+#awakeningIntro .awakening-word.active{font-weight:400;opacity:1;transform:none;text-shadow:0 0 5px #a9c5ff44}
+#awakeningIntro .awakening-word.spoken{opacity:1;text-shadow:0 0 5px #a9c5ff44}
 #awakeningBegin:disabled{opacity:.55;cursor:wait}
 @keyframes guideFloat{50%{transform:translateY(-7px)}}
 @keyframes guideSpark{50%{transform:scale(1.25) rotate(18deg);opacity:.7}}
