@@ -649,8 +649,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 html.player-setup-complete #usernameGate{display:none;}
 @media(max-width:520px){.username-card{padding:30px 22px}.username-copy{font-size:12px}}
 @media(prefers-reduced-motion:reduce){#usernameGate .username-stars{animation:none}#enterGameButton{transition:none}}
-#changeUsernameFromLogin{display:block;width:100%;margin-top:10px;padding:11px;border:1px solid #879bd455;border-radius:10px;background:#0c1429;color:#cad7ff;font-size:10px;font-weight:850;letter-spacing:1.5px;cursor:pointer}
-#changeUsernameFromLogin[hidden]{display:none!important}
+#changeUsernameFromLogin,#createAnotherAccount{display:block!important;width:100%;margin-top:10px;padding:13px 12px;border:1px solid #879bd477;border-radius:10px;background:#0c1429;color:#cad7ff;font-size:11px;font-weight:900;letter-spacing:1.5px;cursor:pointer;visibility:visible!important;opacity:1!important}
+#changeUsernameFromLogin:hover,#createAnotherAccount:hover{border-color:#b8caff;background:#172344}
+#changeUsernameFromLogin[hidden],#createAnotherAccount[hidden]{display:block!important}
 .username-change-overlay{position:fixed;inset:0;z-index:51000;display:none;align-items:center;justify-content:center;padding:20px;background:#02040feF;backdrop-filter:blur(14px)}
 .username-change-overlay.open{display:flex}
 .username-change-card{position:relative;width:min(100%,470px);padding:32px 26px 24px;border:1px solid #91a9e699;border-radius:20px;background:linear-gradient(150deg,#171d3b,#0b1025);box-shadow:0 25px 90px #000a,0 0 45px #829fff26;color:#fff;text-align:center}
@@ -784,8 +785,8 @@ html.player-setup-complete #usernameGate{display:none;}
   </div>
   <div class="username-feedback" id="usernameFeedback" role="status" aria-live="polite"></div>
   <button id="enterGameButton" type="submit">CREATE ACCOUNT &amp; ENTER</button>
-  <button id="changeUsernameFromLogin" type="button" hidden>SWITCH ACCOUNT</button>
-  <button id="createAnotherAccount" type="button" hidden>CREATE NEW ACCOUNT</button>
+  <button id="changeUsernameFromLogin" type="button">SWITCH ACCOUNT</button>
+  <button id="createAnotherAccount" type="button">CREATE NEW ACCOUNT</button>
 
  </form>
 </div>
