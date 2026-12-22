@@ -3849,14 +3849,21 @@ window.setInterval(()=>{
      const repairedAuth = {...currentAuth, creator:true};
      storeAccount(repairedAuth);
      const verifiedRepair = readStoredAuth(chosenName);
-     if (!verifiedRepair || verifiedRepair.username !== savedName || verifiedRepair.creator !== true || verifiedRepair.verifier !== currentAuth.verifier) {
+     if (!verifiedRepair || verifiedRepair.username !== chosenName || verifiedRepair.creator !== true || verifiedRepair.verifier !== currentAuth.verifier) {
       throw new Error("Creator account recovery could not be verified. Your saved game progress has not been changed.");
      }
      authenticatedAuth = verifiedRepair;
     }
     const creatorAccount = authenticatedAuth.creator === true;
     recordSuccessfulLogin(authenticatedAuth);
-    unlockGame(savedName, creatorAccount);
+    const previousActiveName=(localStorage.getItem(USERNAME_KEY)||"").trim();
+    if(previousActiveName.toLowerCase()!==chosenName.toLowerCase()){
+     localStorage.setItem(USERNAME_KEY,chosenName);
+     sessionStorage.setItem("summonRngAutoEnterProfile",chosenName);
+     location.reload();
+     return;
+    }
+    unlockGame(chosenName, creatorAccount);
     return;
    }
 
@@ -3905,6 +3912,37 @@ window.setInterval(()=>{
    }
   }
  });
+ // After a verified account switch or account creation, reload into that
+ // profile's own save slot and complete the sign-in without asking twice.
+ let autoEnterName="";
+ try{autoEnterName=sessionStorage.getItem("summonRngAutoEnterProfile")||"";}catch(error){}
+ let justCreatedName="";
+ try{justCreatedName=sessionStorage.getItem("summonRngJustCreatedProfile")||"";}catch(error){}
+ const autoName=autoEnterName||justCreatedName;
+ if(autoName){
+  const autoAuth=readStoredAuth(autoName);
+  if(autoAuth&&autoAuth.username.toLowerCase()===autoName.toLowerCase()){
+   try{sessionStorage.removeItem("summonRngAutoEnterProfile");sessionStorage.removeItem("summonRngJustCreatedProfile");}catch(error){}
+   savedName=autoAuth.username;
+   storedAuth=autoAuth;
+   recordSuccessfulLogin(autoAuth);
+   if(justCreatedName){
+    const awakening=document.getElementById("awakeningIntro");
+    if(awakening){
+     gate.style.display="none";awakening.classList.add("show");awakening.setAttribute("aria-hidden","false");
+     playAwakeningNarration().then(()=>{
+      const begin=document.getElementById("awakeningBegin");
+      begin.disabled=false;begin.textContent="BEGIN YOUR JOURNEY";
+      begin.addEventListener("click",()=>{
+       localStorage.setItem("summonRngAwakeningSeen_v1","true");
+       awakening.classList.remove("show");awakening.setAttribute("aria-hidden","true");
+       unlockGame(autoAuth.username,autoAuth.creator);
+      },{once:true});
+     });
+    }else unlockGame(autoAuth.username,autoAuth.creator);
+   }else unlockGame(autoAuth.username,autoAuth.creator);
+  }
+ }
  document.addEventListener("keydown", event => {
   if (event.key === "Escape" && changeOverlay && changeOverlay.classList.contains("open")) closeUsernameChange();
  });
