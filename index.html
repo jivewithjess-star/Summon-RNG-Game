@@ -1345,6 +1345,17 @@ const PROFILE_USERNAME_KEY="summonRngPlayerUsername";
 const getProfileSaveKey=()=>{let name="";try{name=(localStorage.getItem(PROFILE_USERNAME_KEY)||"").trim().toLowerCase();}catch(error){}return name?SAVE_BASE_KEY+"_profile_"+encodeURIComponent(name):SAVE_BASE_KEY;};
 let SAVE_KEY=getProfileSaveKey();
 let SAVE_BACKUP_KEY=SAVE_KEY+"_backup";
+if(SAVE_KEY!==SAVE_BASE_KEY){
+ try{
+  if(!localStorage.getItem(SAVE_KEY)&&localStorage.getItem(SAVE_BASE_KEY)){
+   const legacy=localStorage.getItem(SAVE_BASE_KEY);
+   localStorage.setItem(SAVE_KEY,legacy);
+   const legacyBackup=localStorage.getItem(SAVE_BASE_KEY+"_backup");
+   if(legacyBackup)localStorage.setItem(SAVE_BACKUP_KEY,legacyBackup);
+   localStorage.removeItem(SAVE_BASE_KEY);localStorage.removeItem(SAVE_BASE_KEY+"_backup");
+  }
+ }catch(error){console.warn("Summon RNG could not migrate the existing player save:",error);}
+}
 const SAVE_VERSION=11;
 function saveGame(){
  try{
@@ -3472,6 +3483,7 @@ window.setInterval(()=>{
  const usernameField = document.getElementById("usernameField");
  const confirmField = document.getElementById("passwordConfirmField");
  const changeFromLogin = document.getElementById("changeUsernameFromLogin");
+ const createAnotherAccount = document.getElementById("createAnotherAccount");
  const changeFromStats = document.getElementById("changeUsernameFromStats");
  const changeOverlay = document.getElementById("usernameChangeOverlay");
  const changeForm = document.getElementById("usernameChangeForm");
@@ -3632,6 +3644,7 @@ window.setInterval(()=>{
  window.getPlayerUsername = () => window.playerUsername || "";
 
  if (changeFromLogin) changeFromLogin.hidden = mode !== "login";
+ if (createAnotherAccount) createAnotherAccount.hidden = mode !== "login";
  if (mode === "login") {
   title.textContent = "WELCOME BACK";
   copy.textContent = "Enter your password to unlock your saved Summon RNG player profile.";
@@ -3669,6 +3682,20 @@ window.setInterval(()=>{
   button.textContent = "CREATE ACCOUNT & ENTER";
  }
 
+ if (changeFromLogin) changeFromLogin.addEventListener("click", () => {
+  mode="login";input.readOnly=false;input.removeAttribute("aria-readonly");input.value="";
+  title.textContent="SWITCH ACCOUNT";copy.textContent="Enter the username and password for another saved account. Your other account progress stays separate.";
+  document.getElementById("usernameRules").hidden=true;confirmField.hidden=true;confirmInput.required=false;
+  passwordInput.value="";passwordInput.autocomplete="current-password";passwordInput.placeholder="Enter that account's password";
+  button.textContent="SWITCH & LOG IN";feedback.textContent="";input.focus();
+ });
+ if (createAnotherAccount) createAnotherAccount.addEventListener("click", () => {
+  mode="create";savedName="";input.readOnly=false;input.removeAttribute("aria-readonly");input.value="";
+  title.textContent="CREATE ANOTHER ACCOUNT";copy.textContent="Create another player profile. Each account keeps its own Summon RNG progress.";
+  document.getElementById("usernameRules").hidden=false;confirmField.hidden=false;confirmInput.required=true;
+  passwordInput.value="";confirmInput.value="";passwordInput.autocomplete="new-password";passwordInput.placeholder="Create a password";
+  button.textContent="CREATE ACCOUNT & ENTER";changeFromLogin.hidden=true;createAnotherAccount.hidden=true;feedback.textContent="";input.focus();
+ });
  const openUsernameChange = () => {
   const auth = readStoredAuth();
   if (!auth || !validName(auth.username) || !changeOverlay || !changeForm) {
@@ -3774,7 +3801,7 @@ window.setInterval(()=>{
   event.preventDefault();
   if (button.disabled) return;
   feedback.textContent = "";
-  const chosenName = mode === "login" || mode === "secure-existing" ? savedName : input.value.trim();
+  const chosenName = mode === "secure-existing" ? savedName : input.value.trim();
   const password = passwordInput.value;
   const confirmation = confirmInput.value;
   if (mode === "create") {
@@ -3800,8 +3827,8 @@ window.setInterval(()=>{
   button.textContent = mode === "login" ? "VERIFYING PASSWORD…" : "SECURING ACCOUNT…";
   try {
    if (mode === "login") {
-    const currentAuth = readStoredAuth();
-    if (!currentAuth || currentAuth.username !== savedName) {
+    const currentAuth = readStoredAuth(chosenName);
+    if (!currentAuth || currentAuth.username.toLowerCase() !== chosenName.toLowerCase()) {
      feedback.textContent = "The saved account security information is missing or damaged. Your game data has not been deleted.";
      return;
     }
@@ -3818,10 +3845,10 @@ window.setInterval(()=>{
     // never grants privileges; this repairs older local auth records that
     // lost the creator flag during a development update.
     let authenticatedAuth = currentAuth;
-    if (savedName === "evDAdev" && currentAuth.creator !== true) {
+    if (chosenName === "evDAdev" && currentAuth.creator !== true) {
      const repairedAuth = {...currentAuth, creator:true};
-     localStorage.setItem(AUTH_KEY, JSON.stringify(repairedAuth));
-     const verifiedRepair = readStoredAuth();
+     storeAccount(repairedAuth);
+     const verifiedRepair = readStoredAuth(chosenName);
      if (!verifiedRepair || verifiedRepair.username !== savedName || verifiedRepair.creator !== true || verifiedRepair.verifier !== currentAuth.verifier) {
       throw new Error("Creator account recovery could not be verified. Your saved game progress has not been changed.");
      }
@@ -3836,14 +3863,20 @@ window.setInterval(()=>{
    const salt = new Uint8Array(16);
    window.crypto.getRandomValues(salt);
    const verifier = await deriveVerifier(password, salt);
+   const existingAccount=readStoredAuth(chosenName);
+   if(existingAccount){feedback.textContent="That username already has an account. Choose another name or use SWITCH ACCOUNT.";input.focus();return;}
    const authRecord = {version:1, username:chosenName, salt:bytesToHex(salt), verifier, creator:false, loginHistory:[new Date().toISOString()]};
-   localStorage.setItem(USERNAME_KEY, chosenName);
-   localStorage.setItem(AUTH_KEY, JSON.stringify(authRecord));
-   const verifiedName = localStorage.getItem(USERNAME_KEY);
-   const verifiedAuth = readStoredAuth();
-   if (verifiedName !== chosenName || !verifiedAuth || verifiedAuth.username !== chosenName || !sameVerifier(verifiedAuth.verifier, verifier))
-    throw new Error("The account could not be verified in browser storage.");
+   const verifiedAuth=storeAccount(authRecord);
+   if(!verifiedAuth||verifiedAuth.username!==chosenName||!sameVerifier(verifiedAuth.verifier,verifier))
+    throw new Error("The new account could not be verified in browser storage.");
+   localStorage.setItem(USERNAME_KEY,chosenName);
+   sessionStorage.setItem("summonRngJustCreatedProfile",chosenName);
    window.playerLoginHistory=authRecord.loginHistory;
+   SAVE_KEY=getProfileSaveKey();SAVE_BACKUP_KEY=SAVE_KEY+"_backup";
+   // Start this newly created player with a clean save slot, never the previous player's progress.
+   localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_BACKUP_KEY);
+   location.reload();
+   return;
    const awakening = document.getElementById("awakeningIntro");
    if (awakening && localStorage.getItem("summonRngAwakeningSeen_v1") !== "true") {
     gate.style.display = "none";
