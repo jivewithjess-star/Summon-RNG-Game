@@ -4970,13 +4970,39 @@ main.screen > .topbar #achievements{
   return data;
  }
  function getStats(){
-  const username=typeof window.getPlayerUsername==="function"?window.getPlayerUsername():window.playerUsername||"";
-  const tier=Number.isInteger(bestRollIndex)&&bestRollIndex>=0?tiers[bestRollIndex]:null;
-  return {username,rarestRollName:tier?tier.name:"NONE",rarestRollScore:tier?bestRollIndex:0,totalRolls:Number(total)||0,achievements:(claimed?.size||0)+(claimedMilestones?.size||0)};
+  const username=String(typeof window.getPlayerUsername==="function"?window.getPlayerUsername():window.playerUsername||"").trim();
+  if(!username)return null;
+  // Read leaderboard values from this username's own persisted profile slot,
+  // never from potentially stale in-memory globals left by another profile.
+  const profileKey="summonRngProgress_summon_rng_fresh_start_2026_profile_"+encodeURIComponent(username.toLowerCase());
+  let saved=null;
+  try{
+   const raw=localStorage.getItem(profileKey);
+   if(raw){
+    saved=JSON.parse(raw);
+    if(!saved||!Number.isSafeInteger(saved.total)||saved.total<0||
+       !Array.isArray(saved.claimed)||!Array.isArray(saved.claimedMilestones)||
+       !Number.isInteger(saved.bestRollIndex))
+     throw new Error("The active profile save is incomplete.");
+   }
+  }catch(error){
+   console.warn("Leaderboard skipped an invalid active-profile save:",error);
+   return null;
+  }
+  const savedBest=saved?saved.bestRollIndex:-1;
+  const tier=Number.isInteger(savedBest)&&savedBest>=0?tiers[savedBest]:null;
+  return {
+   username,
+   rarestRollName:tier?tier.name:"NONE",
+   rarestRollScore:tier?savedBest:0,
+   totalRolls:saved?saved.total:0,
+   achievements:saved?saved.claimed.length+saved.claimedMilestones.length:0
+  };
  }
  async function submitStats(){
   if(!token())return;
   const stats=getStats();
+  if(!stats){status("Stats not synced: the active profile save could not be verified.");return;}
   if(!stats.username)return;
   const linkedName=localStorage.getItem(USER_KEY)||"";
   if(linkedName.toLowerCase()!==stats.username.toLowerCase()){
@@ -5017,7 +5043,7 @@ main.screen > .topbar #achievements{
  }
  async function connect(){
   const stats=getStats();
-  if(!stats.username){status("Log in to your game account first.");return;}
+  if(!stats||!stats.username){status("Log in to your game account and verify its saved profile first.");return;}
   const password=window.prompt("Enter your existing Summon RNG game password. It will be checked against your saved game account before connecting.");
   if(password===null)return;
   if(password.length<8||password.length>128){status("Enter your existing game password (8–128 characters).");return;}
