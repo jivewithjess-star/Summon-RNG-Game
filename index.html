@@ -1830,7 +1830,7 @@ async function playAwakeningAudioWithHighlights(){
    if(wordIndex<sentenceWords.length-1)p.appendChild(document.createTextNode(" "));
   });
  });
- const audio=new Audio("./before-the-beginning-of-time.mp3");
+ const audio=new Audio("./assets/audio/before-the-beginning-of-time.mp3");
  audio.preload="auto";
  try{await audio.play();}catch(error){return false;}
  let activeWord=-1;
@@ -1872,7 +1872,7 @@ async function playTrueEnding(){
  overlay.classList.add("active");
  overlay.setAttribute("aria-hidden","false");
  await wait(1800);
- const narration=new Audio("./your-journey-has-reached-its.mp3");
+ const narration=new Audio("./assets/audio/your-journey-has-reached-its.mp3");
  narration.preload="auto";
  const sentences=[
   "Your journey has reached its end.",
