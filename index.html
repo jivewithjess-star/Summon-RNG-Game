@@ -717,11 +717,13 @@ html.player-setup-complete #usernameGate{display:none;}
 #awakeningIntro .guide-star{position:absolute;right:0;top:42px;color:#fff1b8;font-size:22px;text-shadow:0 0 16px #ffe6a0;animation:guideSpark 2s ease-in-out infinite}
 #awakeningIntro .awakening-narrator-caption{margin-top:18px;color:#aabce9;font-size:9px;letter-spacing:3px;font-weight:900}
 #awakeningIntro .awakening-story p{opacity:.28;transition:opacity .7s ease,text-shadow .7s ease}
-#awakeningIntro .awakening-word{display:inline-block;margin:0 .1em;padding:.06em .16em;border-radius:.28em;opacity:.7;color:#a9bce9;transition:color .12s ease,text-shadow .12s ease,opacity .12s ease,transform .12s ease,background .12s ease;will-change:transform}
-#awakeningIntro .awakening-word.active{position:relative;z-index:3;opacity:1!important;color:#ff4fd8!important;background:linear-gradient(180deg,#25113b 0%,#101a3b 100%);font-weight:1000;-webkit-text-fill-color:transparent;background-image:linear-gradient(100deg,#ff4fd8 0%,#a66bff 25%,#4deaff 52%,#8dffbd 76%,#ffe66d 100%);-webkit-background-clip:text;background-clip:text;text-shadow:0 0 5px #ff4fd899,0 0 13px #8b5cffaa,0 0 22px #36dfff99;outline:1px solid #a9eaff88;box-shadow:0 0 14px #8b5cff66,0 0 28px #36dfff44;transform:translateY(-4px) scale(1.16)}
-#awakeningIntro .awakening-word.spoken{opacity:1;color:#8eeaff;text-shadow:0 0 7px #36dfff88}
-#awakeningIntro .awakening-word.spoken:nth-of-type(3n){color:#ff83d8;text-shadow:0 0 7px #ff4fd888}
-#awakeningIntro .awakening-word.spoken:nth-of-type(3n + 1){color:#b59aff;text-shadow:0 0 7px #9b70ff88}
+#awakeningIntro .awakening-word{display:inline-block;margin:0 .1em;padding:.03em .08em;border-radius:.2em;opacity:.9;color:#c4d5ff;transition:color .16s ease,text-shadow .16s ease,opacity .16s ease,transform .16s ease;will-change:transform}
+#awakeningIntro .awakening-word:nth-of-type(4n + 1){color:#d5baff}
+#awakeningIntro .awakening-word:nth-of-type(4n + 2){color:#9ee8ff}
+#awakeningIntro .awakening-word:nth-of-type(4n + 3){color:#ffc0e9}
+#awakeningIntro .awakening-word:nth-of-type(4n){color:#b8f2dc}
+#awakeningIntro .awakening-word.active{position:relative;z-index:3;opacity:1!important;color:#ffe7a0!important;background:none;font-weight:400;-webkit-text-fill-color:transparent;background-image:linear-gradient(100deg,#ff9bdc 0%,#c5a1ff 30%,#83eaff 65%,#b7ffd9 100%);-webkit-background-clip:text;background-clip:text;text-shadow:0 0 7px #ff8bdc99,0 0 14px #7bdcff99;transform:translateY(-2px)}
+#awakeningIntro .awakening-word.spoken{opacity:1;text-shadow:0 0 5px currentColor}
 .awakening-story p.spoken{opacity:1;text-shadow:0 0 18px #a9c5ff33}
 #awakeningBegin:disabled{opacity:.55;cursor:wait}
 @keyframes guideFloat{50%{transform:translateY(-7px)}}
