@@ -717,7 +717,10 @@ html.player-setup-complete #usernameGate{display:none;}
 #awakeningIntro .guide-star{position:absolute;right:0;top:42px;color:#fff1b8;font-size:22px;text-shadow:0 0 16px #ffe6a0;animation:guideSpark 2s ease-in-out infinite}
 #awakeningIntro .awakening-narrator-caption{margin-top:18px;color:#aabce9;font-size:9px;letter-spacing:3px;font-weight:900}
 #awakeningIntro .awakening-story p{opacity:.28;transition:opacity .7s ease,text-shadow .7s ease}
-#awakeningIntro .awakening-story p.spoken{opacity:1;text-shadow:0 0 18px #a9c5ff33}
+#awakeningIntro .awakening-word{display:inline-block;margin:0 .08em;opacity:.58;transition:color .12s ease,text-shadow .12s ease,opacity .12s ease,transform .12s ease}
+.awakening-word.active{opacity:1;color:#fff4b5;text-shadow:0 0 12px #fff,0 0 28px #aabaff;transform:translateY(-2px)}
+.awakening-word.spoken{opacity:.9;color:#dce6ff}
+.awakening-story p.spoken{opacity:1;text-shadow:0 0 18px #a9c5ff33}
 #awakeningBegin:disabled{opacity:.55;cursor:wait}
 @keyframes guideFloat{50%{transform:translateY(-7px)}}
 @keyframes guideSpark{50%{transform:scale(1.25) rotate(18deg);opacity:.7}}
@@ -756,11 +759,14 @@ html.player-setup-complete #usernameGate{display:none;}
   <div class="awakening-kicker">A TALE OF DESTINY</div>
   <h1 id="awakeningTitle">THE AWAKENING</h1>
   <div class="awakening-story" id="awakeningStory">
-   <p>Before time had a name, before the stars filled the sky, there existed a force beyond imagination.</p>
-   <p>Its power was scattered across the universe, hidden within countless mysterious auras.</p>
-   <p>For centuries, the world waited for someone capable of discovering them.</p>
-   <p>Now, something has awakened.</p>
-   <p><strong>The orb is calling.</strong><br>Your destiny begins here.</p>
+   <p>Before the beginning of time, before the stars had names, and before destiny itself was written… there was a power waiting to awaken.</p>
+   <p>Across the endless universe, countless auras slept in silence. Each one held a story. Each one held a mystery. But only those willing to summon would discover what was hidden within.</p>
+   <p>You stand at the beginning of that journey.</p>
+   <p>Every summon brings a new possibility. Every discovery brings you closer to something extraordinary. Some powers are common. Others are so rare that legends speak of them only in whispers.</p>
+   <p>But remember… your destiny is not decided by what you have found.</p>
+   <p>It is decided by what you have yet to discover.</p>
+   <p>The universe is waiting.</p>
+   <p>Your awakening begins now.</p>
   </div>
   <div class="awakening-narrator-caption" id="awakeningNarratorCaption">THE CHRONICLER · KEEPER OF THE STARS</div>
   <div class="awakening-actions"><button id="awakeningBegin" type="button" disabled>THE STORY IS UNFOLDING…</button></div>
@@ -1773,32 +1779,62 @@ async function playAwakeningNarration(){
 }
 async function playAwakeningAudioWithHighlights(){
  const paragraphs=[...document.querySelectorAll("#awakeningStory p")];
- const lineWords=[
-  "Before time had a name, before the stars filled the sky, there existed a force beyond imagination.",
-  "Its power was scattered across the universe, hidden within countless mysterious auras.",
-  "For centuries, the world waited for someone capable of discovering them.",
-  "Now, something has awakened.",
-  "The orb is calling. Your destiny begins here."
+ const sentences=[
+  "Before the beginning of time, before the stars had names, and before destiny itself was written… there was a power waiting to awaken.",
+  "Across the endless universe, countless auras slept in silence.",
+  "Each one held a story.",
+  "Each one held a mystery.",
+  "But only those willing to summon would discover what was hidden within.",
+  "You stand at the beginning of that journey.",
+  "Every summon brings a new possibility.",
+  "Every discovery brings you closer to something extraordinary.",
+  "Some powers are common.",
+  "Others are so rare that legends speak of them only in whispers.",
+  "But remember… your destiny is not decided by what you have found.",
+  "It is decided by what you have yet to discover.",
+  "The universe is waiting.",
+  "Your awakening begins now."
  ];
+ paragraphs.forEach(p=>p.replaceChildren());
+ const words=[];
+ sentences.forEach((sentence,sentenceIndex)=>{
+  const paragraphIndex=sentenceIndex===0?0:sentenceIndex<=4?1:sentenceIndex===5?2:sentenceIndex<=9?3:sentenceIndex===10?4:sentenceIndex===11?5:sentenceIndex===12?6:7;
+  const p=paragraphs[paragraphIndex];
+  if(p.childNodes.length)p.appendChild(document.createTextNode(" "));
+  const sentenceWords=sentence.split(/\\s+/);
+  sentenceWords.forEach((word,wordIndex)=>{
+   const span=document.createElement("span");
+   span.className="awakening-word";
+   span.textContent=word;
+   p.appendChild(span);
+   words.push({element:span,weight:Math.max(2,word.replace(/[^a-z]/gi,"").length)});
+   if(wordIndex<sentenceWords.length-1)p.appendChild(document.createTextNode(" "));
+  });
+ });
  const audio=new Audio("./before-the-beginning-of-time.mp3");
  audio.preload="auto";
- const playResult=audio.play();
- if(playResult&&typeof playResult.catch==="function"){
-  try{await playResult;}catch(error){return false;}
- }
- const totalWords=lineWords.reduce((sum,line)=>sum+line.split(/\s+/).length,0);
- for(let i=0;i<lineWords.length;i++){
-  paragraphs.forEach((p,n)=>p.classList.toggle("spoken",n===i));
-  const duration=58600*(lineWords[i].split(/\s+/).length/totalWords);
-  await new Promise(resolve=>setTimeout(resolve,duration));
- }
- paragraphs.forEach(p=>p.classList.add("spoken"));
- if(!audio.ended){
-  await new Promise(resolve=>{
-   audio.addEventListener("ended",resolve,{once:true});
-   audio.addEventListener("error",resolve,{once:true});
-  });
- }
+ try{await audio.play();}catch(error){return false;}
+ let activeWord=-1;
+ const totalWeight=words.reduce((sum,item)=>sum+item.weight,0);
+ const syncHighlight=()=>{
+  const duration=Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:58.6;
+  const progress=Math.min(.9999,Math.max(0,audio.currentTime/duration));
+  let target=progress*totalWeight,accumulated=0,index=words.length-1;
+  for(let i=0;i<words.length;i++){accumulated+=words[i].weight;if(target<accumulated){index=i;break;}}
+  if(index!==activeWord){
+   if(activeWord>=0)words[activeWord].element.classList.remove("active");
+   words[index].element.classList.add("active");
+   activeWord=index;
+  }
+  if(!audio.ended&&!audio.paused)requestAnimationFrame(syncHighlight);
+ };
+ syncHighlight();
+ await new Promise(resolve=>{
+  audio.addEventListener("ended",resolve,{once:true});
+  audio.addEventListener("error",resolve,{once:true});
+ });
+ if(activeWord>=0)words[activeWord].element.classList.remove("active");
+ words.forEach(item=>item.element.classList.add("spoken"));
  return true;
 }
 
