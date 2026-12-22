@@ -752,6 +752,16 @@ html.player-setup-complete #usernameGate{display:none;}
 @media(prefers-reduced-motion:reduce){#awakeningIntro .awakening-stars,#awakeningIntro .awakening-rings{animation:none}}
 </style>
 
+
+<style id="summon-rng-announcements-styles">
+.announcements-button{position:fixed;top:122px;left:15px;z-index:120;border:1px solid #a8baff99;border-radius:11px;padding:11px 15px;background:rgba(12,17,39,.9);color:#e7edff;font-size:10px;font-weight:900;letter-spacing:1.4px;cursor:pointer;box-shadow:0 0 20px #8baaff18;backdrop-filter:blur(8px)}
+.announcements-button:hover{background:#202e55;border-color:#c4d4ff}.announcements-new{display:inline-block;margin-left:7px;padding:3px 6px;border-radius:5px;background:#a8e8c4;color:#10251d;font-size:8px;letter-spacing:.8px}
+.announcements-overlay{position:fixed;inset:0;z-index:47000;display:flex;align-items:center;justify-content:center;padding:18px;background:#02040fee;backdrop-filter:blur(14px);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.announcements-overlay.open{opacity:1;visibility:visible}.announcements-panel{position:relative;width:min(680px,96vw);max-height:86vh;overflow:auto;padding:30px 24px 22px;border:1px solid #91aaff99;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#28345f,#111831 55%,#080d1d);color:#edf2ff;box-shadow:0 0 65px #8095ff24}
+.announcements-close{position:absolute;top:8px;right:14px;border:0;background:none;color:#eaf0ff;font-size:31px;cursor:pointer}.announcements-kicker{text-align:center;color:#aebee9;font-size:9px;letter-spacing:3px;font-weight:900}.announcements-panel h2{text-align:center;margin:8px 32px 18px;font-size:clamp(21px,4vw,30px);letter-spacing:2px}.announcement-list{display:grid;gap:11px}.announcement-card{padding:15px;border:1px solid #7187bd66;border-radius:12px;background:#080e20bb}.announcement-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px}.announcement-category{padding:5px 8px;border-radius:6px;font-size:8px;font-weight:950;letter-spacing:1px}.announcement-category.bug-fix{background:#153b2b;color:#a9f3c9}.announcement-category.update{background:#19365c;color:#b8dcff}.announcement-category.event{background:#44315f;color:#e5c4ff}.announcement-category.important{background:#59401e;color:#ffe0a3}.announcement-date{color:#9eaccb;font-size:9px;letter-spacing:.7px}.announcement-card h3{margin:0 0 7px;font-size:15px;letter-spacing:.3px}.announcement-card p{margin:0;color:#c8d2ed;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.announcement-empty,.announcement-status{text-align:center;padding:22px 12px;color:#b8c5e5;font-size:12px;line-height:1.6}.announcement-status.error{color:#ffc2c2}
+@media(max-width:600px){.announcements-button{top:105px;left:10px;padding:9px 10px;font-size:8px}.announcements-panel{padding:27px 14px 16px}.announcement-card{padding:12px}}
+</style>
+
 </head>
 <body>
 
@@ -831,6 +841,7 @@ html.player-setup-complete #usernameGate{display:none;}
    <button class="achievements" id="achievements">🏆 ACHIEVEMENTS <span id="achievementCount">(0)</span></button>
    <button class="chances-button" id="chancesButton" type="button">✧ SUMMON CHANCES</button>
    <button class="collection-button" id="collectionButton" type="button">✧ COLLECTION <span id="collectionCount">(0/123)</span></button>
+   <button class="announcements-button" id="announcementsButton" type="button">✧ NEWS &amp; ANNOUNCEMENTS <span class="announcements-new" id="announcementsNew" hidden>NEW</span></button>
    <div class="chance" id="resultChance">ROLL CHANCE<strong id="rollChance">—</strong></div>
   </div>
   <div class="home" id="home">
@@ -4188,6 +4199,66 @@ window.setInterval(()=>{
   const allowed = !!savedAuth && savedAuth.creator === true && savedAuth.username === savedName && savedName === activeName;
   if (!allowed) { window.isGameCreator = false; window.playerRole = "PLAYER"; setEnabled(false); button.hidden = true; }
  });
+})();
+</script>
+
+
+<div class="announcements-overlay" id="announcementsOverlay" aria-hidden="true">
+ <section class="announcements-panel" role="dialog" aria-modal="true" aria-labelledby="announcementsTitle">
+  <button class="announcements-close" id="announcementsClose" type="button" aria-label="Close announcements">×</button>
+  <div class="announcements-kicker">SUMMON RNG · OFFICIAL NEWS</div>
+  <h2 id="announcementsTitle">NEWS &amp; ANNOUNCEMENTS</h2>
+  <div class="announcement-list" id="announcementList"><div class="announcement-status">Loading announcements…</div></div>
+ </section>
+</div>
+
+<script id="summon-rng-announcements-script">
+(()=>{
+ const button=document.getElementById("announcementsButton");
+ const overlay=document.getElementById("announcementsOverlay");
+ const close=document.getElementById("announcementsClose");
+ const list=document.getElementById("announcementList");
+ const newTag=document.getElementById("announcementsNew");
+ if(!button||!overlay||!close||!list)return;
+ const SEEN_KEY="summonRngSeenAnnouncementIds_v1";
+ let announcements=[];
+ const safeSeen=()=>{try{return new Set(JSON.parse(localStorage.getItem(SEEN_KEY)||"[]"));}catch(e){return new Set();}};
+ const setSeen=(ids)=>{try{localStorage.setItem(SEEN_KEY,JSON.stringify([...ids]));}catch(e){}};
+ const categoryName=value=>({"bug-fix":"BUG FIX","update":"UPDATE","event":"EVENT","important":"IMPORTANT"}[value]||"UPDATE");
+ function render(){
+  const seen=safeSeen();
+  const unread=announcements.filter(a=>!seen.has(a.id));
+  newTag.hidden=unread.length===0;
+  list.replaceChildren();
+  if(!announcements.length){const empty=document.createElement("div");empty.className="announcement-empty";empty.textContent="No announcements yet. Check back soon for news, updates, and bug fixes!";list.append(empty);return;}
+  announcements.forEach(a=>{
+   const card=document.createElement("article");card.className="announcement-card";
+   const meta=document.createElement("div");meta.className="announcement-meta";
+   const category=document.createElement("span");category.className="announcement-category "+a.category;category.textContent=categoryName(a.category);
+   const date=document.createElement("span");date.className="announcement-date";date.textContent=a.date||"";meta.append(category,date);
+   if(!seen.has(a.id)){const fresh=document.createElement("span");fresh.className="announcements-new";fresh.textContent="NEW";meta.append(fresh);}
+   const title=document.createElement("h3");title.textContent=a.title;
+   const message=document.createElement("p");message.textContent=a.message;
+   card.append(meta,title,message);list.append(card);
+  });
+ }
+ async function load(){
+  list.innerHTML='<div class="announcement-status">Loading announcements…</div>';
+  try{
+   const response=await fetch("./announcements.json?refresh="+Date.now(),{cache:"no-store"});
+   if(!response.ok)throw new Error("Announcement feed returned "+response.status);
+   const data=await response.json();
+   if(!data||!Array.isArray(data.announcements))throw new Error("Announcement feed format is invalid");
+   announcements=data.announcements.filter(a=>a&&a.published===true&&typeof a.id==="string"&&typeof a.title==="string"&&typeof a.message==="string"&&["bug-fix","update","event","important"].includes(a.category)).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+   render();
+  }catch(error){list.replaceChildren();const status=document.createElement("div");status.className="announcement-status error";status.textContent="Announcements couldn't load right now. Please try again later.";list.append(status);console.warn("Summon RNG announcements:",error);}
+ }
+ function open(){overlay.classList.add("open");overlay.setAttribute("aria-hidden","false");load();close.focus();}
+ function shut(){overlay.classList.remove("open");overlay.setAttribute("aria-hidden","true");const seen=safeSeen();announcements.forEach(a=>seen.add(a.id));setSeen(seen);render();button.focus();}
+ button.addEventListener("click",open);close.addEventListener("click",shut);
+ overlay.addEventListener("click",event=>{if(event.target===overlay)shut();});
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&overlay.classList.contains("open"))shut();});
+ load();
 })();
 </script>
 
