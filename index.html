@@ -702,6 +702,23 @@ html.player-setup-complete #usernameGate{display:none;}
 
 <style>
 /* First-account Awakening introduction */
+#awakeningIntro .awakening-guide{position:relative;width:116px;height:132px;margin:0 auto 15px;filter:drop-shadow(0 0 22px #a9c5ff66);animation:guideFloat 4s ease-in-out infinite}
+#awakeningIntro .guide-halo{position:absolute;inset:0 5px 8px;border:1px solid #c7d6ff88;border-radius:50%;box-shadow:0 0 30px #9bb8ff66,inset 0 0 24px #9bb8ff33}
+#awakeningIntro .guide-cape{position:absolute;left:22px;top:55px;width:72px;height:72px;background:linear-gradient(145deg,#aebeff,#3d4b8c 70%);clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);border-radius:12px}
+#awakeningIntro .guide-head{position:absolute;left:42px;top:24px;width:34px;height:42px;border-radius:48% 48% 43% 43%;background:linear-gradient(135deg,#f3d5bd,#9c6b61);box-shadow:inset -7px -4px #754e58}
+#awakeningIntro .guide-hair{position:absolute;left:38px;top:17px;width:42px;height:29px;border-radius:55% 55% 25% 25%;background:linear-gradient(135deg,#d9e5ff,#6f82ba 70%);clip-path:polygon(0 100%,8% 20%,42% 0,100% 18%,94% 76%,70% 55%,52% 78%,34% 52%,20% 100%)}
+#awakeningIntro .guide-body{position:absolute;left:33px;top:65px;width:50px;height:58px;border-radius:18px 18px 8px 8px;background:linear-gradient(135deg,#e2eaff,#778bc8 62%,#34416e);border:1px solid #dce7ff88}
+#awakeningIntro .guide-star{position:absolute;right:0;top:42px;color:#fff1b8;font-size:22px;text-shadow:0 0 16px #ffe6a0;animation:guideSpark 2s ease-in-out infinite}
+#awakeningIntro .awakening-narrator-caption{margin-top:18px;color:#aabce9;font-size:9px;letter-spacing:3px;font-weight:900}
+#awakeningIntro .awakening-story p{opacity:.28;transition:opacity .7s ease,text-shadow .7s ease}
+#awakeningIntro .awakening-story p.spoken{opacity:1;text-shadow:0 0 18px #a9c5ff33}
+#awakeningBegin:disabled{opacity:.55;cursor:wait}
+@keyframes guideFloat{50%{transform:translateY(-7px)}}
+@keyframes guideSpark{50%{transform:scale(1.25) rotate(18deg);opacity:.7}}
+.true-ending .ending-guide{position:absolute;z-index:2;left:50%;top:15%;transform:translateX(-50%);width:110px;height:125px;filter:drop-shadow(0 0 25px #a9c5ff88);animation:guideFloat 4s ease-in-out infinite}
+.true-ending .ending-guide:before{content:"✧";position:absolute;inset:-12px;text-align:center;color:#fff1b8;font-size:120px;text-shadow:0 0 28px #c7d6ff}
+.true-ending .ending-copy{padding-top:135px}
+
 #awakeningIntro{position:fixed;inset:0;z-index:60000;display:none;align-items:center;justify-content:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 45%,#252653 0,#101329 52%,#050713 100%);color:#fff;text-align:center}
 #awakeningIntro.show{display:flex}
 #awakeningIntro .awakening-stars{position:absolute;inset:0;opacity:.55;pointer-events:none;background-image:radial-gradient(#fff 1px,transparent 1.7px),radial-gradient(#a9c5ff 1.3px,transparent 2px);background-size:83px 91px,151px 167px;background-position:12px 17px,57px 42px;animation:awakeningDrift 38s linear infinite}
@@ -729,20 +746,18 @@ html.player-setup-complete #usernameGate{display:none;}
 <div id="awakeningIntro" aria-hidden="true">
  <div class="awakening-stars" aria-hidden="true"></div><div class="awakening-rings" aria-hidden="true"></div>
  <section class="awakening-card" role="dialog" aria-modal="true" aria-labelledby="awakeningTitle">
-  <div class="awakening-symbol" aria-hidden="true">✧</div>
-  <div class="awakening-kicker">A NEW JOURNEY BEGINS</div>
+  <div class="awakening-guide" aria-hidden="true"><div class="guide-halo"></div><div class="guide-cape"></div><div class="guide-head"></div><div class="guide-hair"></div><div class="guide-body"></div><div class="guide-star">✧</div></div>
+  <div class="awakening-kicker">A TALE OF DESTINY</div>
   <h1 id="awakeningTitle">THE AWAKENING</h1>
-  <div class="awakening-story">
+  <div class="awakening-story" id="awakeningStory">
    <p>Before time had a name, before the stars filled the sky, there existed a force beyond imagination.</p>
    <p>Its power was scattered across the universe, hidden within countless mysterious auras.</p>
    <p>For centuries, the world waited for someone capable of discovering them.</p>
    <p>Now, something has awakened.</p>
    <p><strong>The orb is calling.</strong><br>Your destiny begins here.</p>
   </div>
-  <div class="awakening-actions">
-   <button id="awakeningBegin" type="button">BEGIN YOUR JOURNEY</button>
-   <button id="awakeningSkip" type="button">SKIP INTRO</button>
-  </div>
+  <div class="awakening-narrator-caption" id="awakeningNarratorCaption">THE CHRONICLER · KEEPER OF THE STARS</div>
+  <div class="awakening-actions"><button id="awakeningBegin" type="button" disabled>THE STORY IS UNFOLDING…</button></div>
  </section>
 </div>
 
@@ -982,6 +997,7 @@ html.player-setup-complete #usernameGate{display:none;}
  <div class="true-ending" id="trueEnding" aria-hidden="true">
   <div class="ending-stars"></div>
   <div class="ending-halo"></div>
+  <div class="ending-guide" aria-hidden="true"></div>
   <div class="ending-copy">
    <div class="ending-line" id="endingLine"></div>
    <div class="ending-subline" id="endingSubline"></div>
@@ -1713,6 +1729,49 @@ function hasUnlockedEveryRarity(){
 function hasMetTrueEndingRequirements(){
  return hasClaimedEveryAchievement()&&hasUnlockedEveryRarity();
 }
+
+/* Shared storyteller voice for the opening and true ending. Uses the same
+   browser voice object when available; actual voice availability is device-dependent. */
+let summonNarratorVoice=null;
+function chooseSummonNarratorVoice(){
+ if(!("speechSynthesis" in window))return null;
+ const voices=window.speechSynthesis.getVoices()||[];
+ const english=voices.filter(v=>/^en(-|$)/i.test(v.lang));
+ const pool=english.length?english:voices;
+ const maleHints=/male|david|daniel|james|george|guy|ryan|arthur|oliver|thomas|alex/i;
+ const femaleHints=/female|zira|samantha|victoria|karen|moira|tessa|ava|susan/i;
+ const scored=pool.map(v=>({v,score:(maleHints.test(v.name)?5:0)-(femaleHints.test(v.name)?5:0)+(v.localService?1:0)})).sort((a,b)=>b.score-a.score);
+ return scored[0]?.v||null;
+}
+function speakSummonNarration(text){
+ return new Promise(resolve=>{
+  if(!("speechSynthesis" in window)){resolve();return;}
+  const utterance=new SpeechSynthesisUtterance(text);
+  if(!summonNarratorVoice)summonNarratorVoice=chooseSummonNarratorVoice();
+  if(summonNarratorVoice)utterance.voice=summonNarratorVoice;
+  utterance.lang=summonNarratorVoice?.lang||"en-US";
+  utterance.rate=.88;utterance.pitch=.78;utterance.volume=1;
+  utterance.onend=resolve;utterance.onerror=resolve;
+  window.speechSynthesis.speak(utterance);
+ });
+}
+async function playAwakeningNarration(){
+ const lines=[
+  "Before time had a name, before the stars filled the sky, there existed a force beyond imagination.",
+  "Its power was scattered across the universe, hidden within countless mysterious auras.",
+  "For centuries, the world waited for someone capable of discovering them.",
+  "Now, something has awakened.",
+  "The orb is calling. Your destiny begins here."
+ ];
+ const paragraphs=[...document.querySelectorAll("#awakeningStory p")];
+ for(let i=0;i<lines.length;i++){
+  paragraphs.forEach((p,n)=>p.classList.toggle("spoken",n===i));
+  await speakSummonNarration(lines[i]);
+  await new Promise(resolve=>setTimeout(resolve,450));
+ }
+ paragraphs.forEach(p=>p.classList.add("spoken"));
+}
+
 async function playTrueEnding(){
  if(endingStarted||endingCompleted||!hasMetTrueEndingRequirements())return;
  endingStarted=true;
@@ -1729,11 +1788,11 @@ async function playTrueEnding(){
  overlay.setAttribute("aria-hidden","false");
  await wait(1800);
  const scenes=[
-  ["THE LAST SEAL IS BROKEN.","Every rarity found. Every reward claimed. Every promise fulfilled."],
-  ["THE STARS FALL SILENT.","For the first time, the summoning circle has nothing left to ask of you."],
-  ["YOU WERE NEVER CHASING POWER.","With every discovery, you brought a little more light into the dark."],
-  ["YOU WERE THE LIGHT.","The universe was waiting for someone curious enough to find it all."],
-  ["YOUR JOURNEY IS COMPLETE.","Thank you for playing."]
+  ["THE LAST SEAL IS BROKEN.","Every rarity found. Every reward claimed. Every promise fulfilled.","The final seal has opened. Every rarity has been discovered, and every reward has found its rightful owner."],
+  ["THE STARS FALL SILENT.","For the first time, the summoning circle has nothing left to ask of you.","At last, the stars fall silent. The circle no longer calls for another answer."],
+  ["YOU WERE NEVER CHASING POWER.","With every discovery, you brought a little more light into the dark.","You thought you were chasing power. Yet with every discovery, you brought light into the darkness."],
+  ["YOU WERE THE LIGHT.","The universe was waiting for someone curious enough to find it all.","Now you understand. The universe was waiting for someone brave enough to seek its wonders. You were the light."],
+  ["YOUR JOURNEY IS COMPLETE.","Thank you for playing.","Your journey is complete. But every ending leaves a spark from which a new story may begin. Thank you for playing Summon RNG."]
  ];
  for(let i=0;i<scenes.length;i++){
   line.classList.remove("visible");sub.classList.remove("visible");
@@ -1742,7 +1801,8 @@ async function playTrueEnding(){
   line.classList.add("visible");
   await wait(650);
   sub.classList.add("visible");
-  await wait(i===scenes.length-1?3600:2600);
+  await speakSummonNarration(scenes[i][2]);
+  await wait(i===scenes.length-1?1800:900);
  }
  credit.textContent="SUMMON RNG · 100% COMPLETE";
  credit.classList.add("visible");
@@ -3775,14 +3835,17 @@ window.setInterval(()=>{
     gate.style.display = "none";
     awakening.classList.add("show");
     awakening.setAttribute("aria-hidden", "false");
-    const finishAwakening = () => {
-     localStorage.setItem("summonRngAwakeningSeen_v1", "true");
-     awakening.classList.remove("show");
-     awakening.setAttribute("aria-hidden", "true");
-     unlockGame(chosenName, authRecord.creator);
-    };
-    document.getElementById("awakeningBegin").addEventListener("click", finishAwakening, {once:true});
-    document.getElementById("awakeningSkip").addEventListener("click", finishAwakening, {once:true});
+    playAwakeningNarration().then(() => {
+     const begin = document.getElementById("awakeningBegin");
+     begin.disabled = false;
+     begin.textContent = "BEGIN YOUR JOURNEY";
+     begin.addEventListener("click", () => {
+      localStorage.setItem("summonRngAwakeningSeen_v1", "true");
+      awakening.classList.remove("show");
+      awakening.setAttribute("aria-hidden", "true");
+      unlockGame(chosenName, authRecord.creator);
+     }, {once:true});
+    });
    } else {
     unlockGame(chosenName, authRecord.creator);
    }
