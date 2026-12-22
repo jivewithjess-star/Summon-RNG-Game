@@ -1362,7 +1362,12 @@ let SAVE_KEY=getProfileSaveKey();
 let SAVE_BACKUP_KEY=SAVE_KEY+"_backup";
 if(SAVE_KEY!==SAVE_BASE_KEY){
  try{
-  if(!localStorage.getItem(SAVE_KEY)&&localStorage.getItem(SAVE_BASE_KEY)){
+  // A just-created account must never inherit the one-time legacy save.
+  // Keep that legacy save available for the original account to claim on login.
+  const justCreatedProfile=(sessionStorage.getItem("summonRngJustCreatedProfile")||"").trim().toLowerCase();
+  const activeProfile=(localStorage.getItem(PROFILE_USERNAME_KEY)||"").trim().toLowerCase();
+  const isFreshAccount=justCreatedProfile&&justCreatedProfile===activeProfile;
+  if(!isFreshAccount&&!localStorage.getItem(SAVE_KEY)&&localStorage.getItem(SAVE_BASE_KEY)){
    const legacy=localStorage.getItem(SAVE_BASE_KEY);
    localStorage.setItem(SAVE_KEY,legacy);
    const legacyBackup=localStorage.getItem(SAVE_BASE_KEY+"_backup");
