@@ -4978,6 +4978,12 @@ main.screen > .topbar #achievements{
   if(!token())return;
   const stats=getStats();
   if(!stats.username)return;
+  const linkedName=localStorage.getItem(USER_KEY)||"";
+  if(linkedName.toLowerCase()!==stats.username.toLowerCase()){
+   localStorage.removeItem(TOKEN_KEY);localStorage.removeItem(USER_KEY);
+   status("Your game username changed. Reconnect your account.");
+   return;
+  }
   try{await api("/api/leaderboard/submit",{method:"POST",body:JSON.stringify({rarestRollName:stats.rarestRollName,rarestRollScore:stats.rarestRollScore,totalRolls:stats.totalRolls,achievements:stats.achievements})});}
   catch(error){status("Stats not synced: "+error.message);}
  }
@@ -4993,23 +4999,49 @@ main.screen > .topbar #achievements{
    });
   }catch(error){$("olRows").innerHTML='<tr><td colspan="5">Could not load leaderboard.</td></tr>';status(error.message);}
  }
+ async function verifyExistingGamePassword(username,password){
+  const raw=localStorage.getItem("summonRngLocalAccountAuth_v1");
+  if(!raw)throw new Error("Your saved game account credentials could not be found in this browser.");
+  const store=JSON.parse(raw);
+  const account=store?.accounts?.[String(username).toLowerCase()];
+  if(!account||account.username!==username||typeof account.salt!=="string"||typeof account.verifier!=="string")
+   throw new Error("Your saved game account credentials could not be verified. Log out and back into the game first.");
+  const salt=Uint8Array.from(account.salt.match(/../g)||[],pair=>parseInt(pair,16));
+  if(salt.length!==16||!/^[0-9a-f]{64}$/i.test(account.verifier))
+   throw new Error("Your saved game password record is invalid.");
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:260000,hash:"SHA-256"},key,256);
+  const attempt=Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,"0")).join("");
+  let diff=0;for(let i=0;i<attempt.length;i++)diff|=attempt.charCodeAt(i)^account.verifier.charCodeAt(i);
+  if(diff!==0)throw new Error("That is not your existing Summon RNG game password.");
+ }
  async function connect(){
   const stats=getStats();
   if(!stats.username){status("Log in to your game account first.");return;}
-  const password=window.prompt("Enter your existing game password to connect "+stats.username+" to the global leaderboard. Your password will not be saved.");
+  const password=window.prompt("Enter your existing Summon RNG game password. It will be checked against your saved game account before connecting.");
   if(password===null)return;
-  if(password.length<8){status("Password must be at least 8 characters.");return;}
-  status("Connecting account…");
+  if(password.length<8||password.length>128){status("Enter your existing game password (8–128 characters).");return;}
+  status("Verifying your existing game account…");
   try{
+   await verifyExistingGamePassword(stats.username,password);
+   status("Game password verified. Connecting leaderboard…");
    let data;
-   try{data=await api("/api/login",{method:"POST",body:JSON.stringify({username:stats.username,password})});}
-   catch(loginError){
-    data=await api("/api/register",{method:"POST",body:JSON.stringify({username:stats.username,password})});
+   try{
+    data=await api("/api/login",{method:"POST",body:JSON.stringify({username:stats.username,password})});
+   }catch(loginError){
+    if(!/incorrect|username/i.test(loginError.message))throw loginError;
+    try{
+     data=await api("/api/register",{method:"POST",body:JSON.stringify({username:stats.username,password})});
+    }catch(registerError){
+     if(registerError.message.includes("already has an online account"))
+      throw new Error("This username already has an online account with different credentials. Ask for help before trying again; your game account was not changed.");
+     throw registerError;
+    }
    }
    localStorage.setItem(TOKEN_KEY,data.token);
    localStorage.setItem(USER_KEY,data.username);
    await submitStats();
-   status("Connected as "+data.username+". Your stats are synced.");
+   status("Connected as "+data.username+". Your existing game password was verified.");
    await refresh();
   }catch(error){status("Could not connect: "+error.message);}
  }
