@@ -3585,8 +3585,8 @@ window.setInterval(()=>{
   history.push(new Date().toISOString());
   const updated={...authRecord,loginHistory:history};
   try{
-   localStorage.setItem(AUTH_KEY,JSON.stringify(updated));
-   const verified=readStoredAuth();
+   storeAccount(updated);
+   const verified=readStoredAuth(authRecord.username);
    if(!verified||verified.username!==authRecord.username)throw new Error("Login history could not be verified.");
    window.playerLoginHistory=history;
   }catch(error){
