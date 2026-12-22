@@ -717,9 +717,9 @@ html.player-setup-complete #usernameGate{display:none;}
 #awakeningIntro .guide-star{position:absolute;right:0;top:42px;color:#fff1b8;font-size:22px;text-shadow:0 0 16px #ffe6a0;animation:guideSpark 2s ease-in-out infinite}
 #awakeningIntro .awakening-narrator-caption{margin-top:18px;color:#aabce9;font-size:9px;letter-spacing:3px;font-weight:900}
 #awakeningIntro .awakening-story p{opacity:.28;transition:opacity .7s ease,text-shadow .7s ease}
-#awakeningIntro .awakening-word{display:inline-block;margin:0 .08em;opacity:.58;transition:color .12s ease,text-shadow .12s ease,opacity .12s ease,transform .12s ease}
-.awakening-word.active{opacity:1;color:#fff4b5;text-shadow:0 0 12px #fff,0 0 28px #aabaff;transform:translateY(-2px)}
-.awakening-word.spoken{opacity:.9;color:#dce6ff}
+#awakeningIntro .awakening-word{display:inline-block;margin:0 .08em;padding:.02em .12em;border-radius:.24em;opacity:.48;color:#aebbdc;transition:color .16s ease,text-shadow .16s ease,opacity .16s ease,transform .16s ease,background .16s ease;will-change:transform}
+.awakening-word.active{position:relative;z-index:1;opacity:1;color:#071326;background:linear-gradient(115deg,#fff1a8 0%,#ffd45c 42%,#8eeaff 100%);font-weight:900;text-shadow:0 1px 0 #fff8;box-shadow:0 0 0 2px #fff5,0 0 14px #ffe58b,0 0 30px #65dfff;transform:translateY(-3px) scale(1.12)}
+.awakening-word.spoken{opacity:.82;color:#c7d8ff}
 .awakening-story p.spoken{opacity:1;text-shadow:0 0 18px #a9c5ff33}
 #awakeningBegin:disabled{opacity:.55;cursor:wait}
 @keyframes guideFloat{50%{transform:translateY(-7px)}}
