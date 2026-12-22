@@ -4972,31 +4972,35 @@ main.screen > .topbar #achievements{
  function getStats(){
   const username=String(typeof window.getPlayerUsername==="function"?window.getPlayerUsername():window.playerUsername||"").trim();
   if(!username)return null;
-  // Read leaderboard values from this username's own persisted profile slot,
-  // never from potentially stale in-memory globals left by another profile.
+  // Only read this username's profile and its matching recovery copy.
   const profileKey="summonRngProgress_summon_rng_fresh_start_2026_profile_"+encodeURIComponent(username.toLowerCase());
-  let saved=null;
-  try{
-   const raw=localStorage.getItem(profileKey);
-   if(raw){
-    saved=JSON.parse(raw);
-    if(!saved||!Number.isSafeInteger(saved.total)||saved.total<0||
-       !Array.isArray(saved.claimed)||!Array.isArray(saved.claimedMilestones)||
-       !Number.isInteger(saved.bestRollIndex))
+  let saved=null,found=false,lastError=null;
+  for(const key of [profileKey,profileKey+"_backup"]){
+   try{
+    const raw=localStorage.getItem(key);
+    if(!raw)continue;
+    const candidate=JSON.parse(raw);
+    if(!candidate||!Number.isSafeInteger(candidate.total)||candidate.total<0||
+       !Array.isArray(candidate.claimed)||
+       (candidate.claimedMilestones!==undefined&&!Array.isArray(candidate.claimedMilestones))||
+       !Number.isInteger(candidate.bestRollIndex)||candidate.bestRollIndex< -1||candidate.bestRollIndex>=tiers.length)
      throw new Error("The active profile save is incomplete.");
-   }
-  }catch(error){
-   console.warn("Leaderboard skipped an invalid active-profile save:",error);
+    saved=candidate;found=true;break;
+   }catch(error){lastError=error;}
+  }
+  if(!found&&lastError){
+   console.warn("Leaderboard skipped an invalid active-profile save:",lastError);
    return null;
   }
   const savedBest=saved?saved.bestRollIndex:-1;
-  const tier=Number.isInteger(savedBest)&&savedBest>=0?tiers[savedBest]:null;
+  const tier=savedBest>=0?tiers[savedBest]:null;
+  const milestoneClaims=saved&&Array.isArray(saved.claimedMilestones)?saved.claimedMilestones:[];
   return {
    username,
    rarestRollName:tier?tier.name:"NONE",
    rarestRollScore:tier?savedBest:0,
    totalRolls:saved?saved.total:0,
-   achievements:saved?saved.claimed.length+saved.claimedMilestones.length:0
+   achievements:saved?saved.claimed.length+milestoneClaims.length:0
   };
  }
  async function submitStats(){
@@ -5071,7 +5075,7 @@ main.screen > .topbar #achievements{
    await refresh();
   }catch(error){status("Could not connect: "+error.message);}
  }
- button.addEventListener("click",()=>{panel.classList.add("open");refresh();});
+ button.addEventListener("click",async()=>{panel.classList.add("open");status("Syncing this account's saved stats…");await submitStats();await refresh();});
  $("olClose").addEventListener("click",()=>panel.classList.remove("open"));
  $("olRefresh").addEventListener("click",async()=>{await submitStats();await refresh();});
  $("olConnect").addEventListener("click",connect);
