@@ -3617,7 +3617,7 @@ window.setInterval(()=>{
  if (storedAuth && storedAuth.creator === true && storedAuth.username === LEGACY_CREATOR_NAME) {
   const migratedAuth = {...storedAuth, username:CREATOR_USERNAME, creator:true};
   try {
-   localStorage.setItem(AUTH_KEY, JSON.stringify(migratedAuth));
+   storeAccount(migratedAuth);
    localStorage.setItem(USERNAME_KEY, CREATOR_USERNAME);
    const verifiedMigration = readStoredAuth();
    if (verifiedMigration && verifiedMigration.username === CREATOR_USERNAME && verifiedMigration.creator === true) {
