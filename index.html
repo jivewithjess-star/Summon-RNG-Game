@@ -1747,18 +1747,34 @@ function hasMetTrueEndingRequirements(){
  return hasClaimedEveryAchievement()&&hasUnlockedEveryRarity();
 }
 
-/* Shared storyteller voice for the opening and true ending. Uses the same
-   browser voice object when available; actual voice availability is device-dependent. */
+/* Shared storyteller voice for the opening and true ending.
+   Prefer a full, natural-sounding English male voice supplied by the device.
+   The available voices vary by browser and operating system. */
 let summonNarratorVoice=null;
 function chooseSummonNarratorVoice(){
  if(!("speechSynthesis" in window))return null;
  const voices=window.speechSynthesis.getVoices()||[];
  const english=voices.filter(v=>/^en(-|$)/i.test(v.lang));
  const pool=english.length?english:voices;
- const maleHints=/male|david|daniel|james|george|guy|ryan|arthur|oliver|thomas|alex/i;
- const femaleHints=/female|zira|samantha|victoria|karen|moira|tessa|ava|susan/i;
- const scored=pool.map(v=>({v,score:(maleHints.test(v.name)?5:0)-(femaleHints.test(v.name)?5:0)+(v.localService?1:0)})).sort((a,b)=>b.score-a.score);
+ const maleHints=/\b(alex|aaron|arthur|daniel|david|fred|george|guy|james|oliver|ryan|thomas|tom|lee|rishi|christopher|andrew|brian|matthew|mark|jordan)\b/i;
+ const naturalHints=/neural|natural|enhanced|premium|online|aria|studio/i;
+ const noveltyHints=/whisper|robot|zarvox|trinoids|boing|bubbles|bad news|hysterical|cellos|deranged/i;
+ const scored=pool.map(v=>{
+  const name=v.name||"";
+  let score=0;
+  if(maleHints.test(name))score+=7;
+  if(naturalHints.test(name))score+=3;
+  if(noveltyHints.test(name))score-=20;
+  if(/^en-US$/i.test(v.lang))score+=2;
+  else if(/^en(-|$)/i.test(v.lang))score+=1;
+  return {v,score};
+ }).sort((a,b)=>b.score-a.score);
  return scored[0]?.v||null;
+}
+if("speechSynthesis" in window){
+ window.speechSynthesis.addEventListener?.("voiceschanged",()=>{
+  if(!summonNarratorVoice)summonNarratorVoice=chooseSummonNarratorVoice();
+ });
 }
 function speakSummonNarration(text){
  return new Promise(resolve=>{
@@ -1767,7 +1783,9 @@ function speakSummonNarration(text){
   if(!summonNarratorVoice)summonNarratorVoice=chooseSummonNarratorVoice();
   if(summonNarratorVoice)utterance.voice=summonNarratorVoice;
   utterance.lang=summonNarratorVoice?.lang||"en-US";
-  utterance.rate=.88;utterance.pitch=.78;utterance.volume=1;
+  // A normal pitch and conversational pace avoid the artificially deep,
+  // slow delivery that made the previous narrator sound synthetic.
+  utterance.rate=.96;utterance.pitch=1;utterance.volume=1;
   utterance.onend=resolve;utterance.onerror=resolve;
   window.speechSynthesis.speak(utterance);
  });
