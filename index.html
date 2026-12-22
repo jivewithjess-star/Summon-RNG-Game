@@ -702,7 +702,7 @@ html.player-setup-complete #usernameGate{display:none;}
 
 <style>
 /* First-account Awakening introduction */
-#awakeningIntro .awakening-guide{position:relative;width:116px;height:132px;margin:0 auto 15px;filter:drop-shadow(0 0 22px #a9c5ff66);animation:guideFloat 4s ease-in-out infinite}
+#previewAwakeningFromLogin{display:block;width:100%;margin-top:10px;padding:11px 14px;border:1px solid #9eb6ff66;border-radius:999px;background:#ffffff0a;color:#cbd8ff;font-size:10px;font-weight:850;letter-spacing:1.1px;cursor:pointer}#previewAwakeningFromLogin:hover{background:#9eb6ff18;border-color:#b9caffaa}#awakeningIntro .awakening-guide{position:relative;width:116px;height:132px;margin:0 auto 15px;filter:drop-shadow(0 0 22px #a9c5ff66);animation:guideFloat 4s ease-in-out infinite}
 #awakeningIntro .guide-halo{position:absolute;inset:0 5px 8px;border:1px solid #c7d6ff88;border-radius:50%;box-shadow:0 0 30px #9bb8ff66,inset 0 0 24px #9bb8ff33}
 #awakeningIntro .guide-cape{position:absolute;left:22px;top:55px;width:72px;height:72px;background:linear-gradient(145deg,#aebeff,#3d4b8c 70%);clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);border-radius:12px}
 #awakeningIntro .guide-head{position:absolute;left:42px;top:24px;width:34px;height:42px;border-radius:48% 48% 43% 43%;background:linear-gradient(135deg,#f3d5bd,#9c6b61);box-shadow:inset -7px -4px #754e58}
@@ -785,6 +785,7 @@ html.player-setup-complete #usernameGate{display:none;}
   <div class="username-feedback" id="usernameFeedback" role="status" aria-live="polite"></div>
   <button id="enterGameButton" type="submit">CREATE ACCOUNT &amp; ENTER</button>
   <button id="changeUsernameFromLogin" type="button" hidden>CHANGE USERNAME</button>
+  <button id="previewAwakeningFromLogin" type="button">PREVIEW NEW PLAYER OPENING</button>
  </form>
 </div>
 <div class="username-change-overlay" id="usernameChangeOverlay" aria-hidden="true">
@@ -3655,6 +3656,28 @@ window.setInterval(()=>{
   button.textContent = "CREATE ACCOUNT & ENTER";
  }
 
+ const previewAwakening = document.getElementById("previewAwakeningFromLogin");
+ if (previewAwakening) previewAwakening.addEventListener("click", async () => {
+  const awakening = document.getElementById("awakeningIntro");
+  const begin = document.getElementById("awakeningBegin");
+  if (!awakening || !begin) return;
+  gate.style.display = "none";
+  awakening.classList.add("show");
+  awakening.setAttribute("aria-hidden", "false");
+  begin.disabled = true;
+  begin.textContent = "THE STORY IS UNFOLDING…";
+  await playAwakeningNarration();
+  begin.disabled = false;
+  begin.textContent = "RETURN TO LOGIN";
+  begin.onclick = () => {
+   awakening.classList.remove("show");
+   awakening.setAttribute("aria-hidden", "true");
+   begin.textContent = "BEGIN YOUR JOURNEY";
+   begin.disabled = true;
+   begin.onclick = null;
+   gate.style.display = "flex";
+  };
+ });
  const openUsernameChange = () => {
   const auth = readStoredAuth();
   if (!auth || !validName(auth.username) || !changeOverlay || !changeForm) {
