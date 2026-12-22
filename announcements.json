@@ -2,6 +2,22 @@
   "version": 1,
   "announcements": [
     {
+      "id": "2026-12-22-leaderboard-profile-isolation",
+      "published": true,
+      "category": "bug-fix",
+      "date": "December 22, 2026",
+      "title": "Leaderboard Account Stats Fix",
+      "message": "Fixed a leaderboard issue where one player's statistics could be carried over and displayed under another username. The leaderboard now reads total summons, rarest roll, and claimed achievements from the active player's own saved profile instead of shared in-memory values."
+    },
+    {
+      "id": "2026-12-22-leaderboard-live-sync-and-recovery",
+      "published": true,
+      "category": "bug-fix",
+      "date": "December 22, 2026",
+      "title": "Leaderboard Sync & Save Recovery Fix",
+      "message": "Improved leaderboard syncing so the active account's saved statistics are submitted before the rankings load. The game also checks that account's matching backup save when its primary save is unavailable, and skips submission if the profile data cannot be verified."
+    },
+    {
       "id": "2026-12-22-narration-audio-fix",
       "published": true,
       "category": "bug-fix",
