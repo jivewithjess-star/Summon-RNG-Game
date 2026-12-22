@@ -1749,8 +1749,17 @@ function hasMetTrueEndingRequirements(){
 
 /* Narration is displayed as on-screen story text only.
    Browser speech synthesis was removed because its voice sounded robotic. */
-function speakSummonNarration(text){
- return Promise.resolve();
+function playSummonAudio(file){
+ return new Promise(resolve=>{
+  const audio=new Audio(file);
+  audio.preload="auto";
+  let settled=false;
+  const finish=()=>{if(settled)return;settled=true;resolve();};
+  audio.addEventListener("ended",finish,{once:true});
+  audio.addEventListener("error",finish,{once:true});
+  const attempt=audio.play();
+  if(attempt&&typeof attempt.catch==="function")attempt.catch(finish);
+ });
 }
 async function playAwakeningNarration(){
  const lines=[
@@ -1760,13 +1769,14 @@ async function playAwakeningNarration(){
   "Now, something has awakened.",
   "The orb is calling. Your destiny begins here."
  ];
+ const narration=playSummonAudio("./before-the-beginning-of-time.mp3");
  const paragraphs=[...document.querySelectorAll("#awakeningStory p")];
  for(let i=0;i<lines.length;i++){
   paragraphs.forEach((p,n)=>p.classList.toggle("spoken",n===i));
-  await speakSummonNarration(lines[i]);
   await new Promise(resolve=>setTimeout(resolve,450));
  }
  paragraphs.forEach(p=>p.classList.add("spoken"));
+ await narration;
 }
 
 async function playTrueEnding(){
@@ -1784,6 +1794,7 @@ async function playTrueEnding(){
  overlay.classList.add("active");
  overlay.setAttribute("aria-hidden","false");
  await wait(1800);
+ const narration=playSummonAudio("./your-journey-has-reached-its.mp3");
  const scenes=[
   ["THE LAST SEAL IS BROKEN.","Every rarity found. Every reward claimed. Every promise fulfilled.","The final seal has opened. Every rarity has been discovered, and every reward has found its rightful owner."],
   ["THE STARS FALL SILENT.","For the first time, the summoning circle has nothing left to ask of you.","At last, the stars fall silent. The circle no longer calls for another answer."],
@@ -1798,9 +1809,9 @@ async function playTrueEnding(){
   line.classList.add("visible");
   await wait(650);
   sub.classList.add("visible");
-  await speakSummonNarration(scenes[i][2]);
   await wait(i===scenes.length-1?1800:900);
  }
+ await narration;
  credit.textContent="SUMMON RNG · 100% COMPLETE";
  credit.classList.add("visible");
  await wait(6500);
