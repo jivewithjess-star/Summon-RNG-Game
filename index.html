@@ -3715,7 +3715,6 @@ window.setInterval(()=>{
   changeOverlay.setAttribute("aria-hidden", "true");
   if (changeForm) changeForm.reset();
  };
- if (changeFromLogin) changeFromLogin.addEventListener("click", openUsernameChange);
  if (changeFromStats) changeFromStats.addEventListener("click", openUsernameChange);
  if (closeChange) closeChange.addEventListener("click", closeUsernameChange);
  if (changeOverlay) changeOverlay.addEventListener("click", event => { if (event.target === changeOverlay) closeUsernameChange(); });
