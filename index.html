@@ -1762,21 +1762,39 @@ function playSummonAudio(file){
  });
 }
 async function playAwakeningNarration(){
- const lines=[
+ const paragraphs=[...document.querySelectorAll("#awakeningStory p")];
+ paragraphs.forEach((p,n)=>p.classList.toggle("spoken",n===0));
+ return true;
+}
+async function playAwakeningAudioWithHighlights(){
+ const paragraphs=[...document.querySelectorAll("#awakeningStory p")];
+ const lineWords=[
   "Before time had a name, before the stars filled the sky, there existed a force beyond imagination.",
   "Its power was scattered across the universe, hidden within countless mysterious auras.",
   "For centuries, the world waited for someone capable of discovering them.",
   "Now, something has awakened.",
   "The orb is calling. Your destiny begins here."
  ];
- const narration=playSummonAudio("./before-the-beginning-of-time.mp3");
- const paragraphs=[...document.querySelectorAll("#awakeningStory p")];
- for(let i=0;i<lines.length;i++){
+ const audio=new Audio("./before-the-beginning-of-time.mp3");
+ audio.preload="auto";
+ const playResult=audio.play();
+ if(playResult&&typeof playResult.catch==="function"){
+  try{await playResult;}catch(error){return false;}
+ }
+ const totalWords=lineWords.reduce((sum,line)=>sum+line.split(/\\s+/).length,0);
+ for(let i=0;i<lineWords.length;i++){
   paragraphs.forEach((p,n)=>p.classList.toggle("spoken",n===i));
-  await new Promise(resolve=>setTimeout(resolve,450));
+  const duration=58600*(lineWords[i].split(/\\s+/).length/totalWords);
+  await new Promise(resolve=>setTimeout(resolve,duration));
  }
  paragraphs.forEach(p=>p.classList.add("spoken"));
- await narration;
+ if(!audio.ended){
+  await new Promise(resolve=>{
+   audio.addEventListener("ended",resolve,{once:true});
+   audio.addEventListener("error",resolve,{once:true});
+  });
+ }
+ return true;
 }
 
 async function playTrueEnding(){
@@ -3883,13 +3901,21 @@ window.setInterval(()=>{
     playAwakeningNarration().then(() => {
      const begin = document.getElementById("awakeningBegin");
      begin.disabled = false;
-     begin.textContent = "BEGIN YOUR JOURNEY";
-     begin.addEventListener("click", () => {
+     begin.textContent = "PLAY INTRODUCTION";
+     begin.addEventListener("click", async () => {
+      begin.disabled = true;
+      begin.textContent = "THE STORY BEGINS...";
+      const played=await playAwakeningAudioWithHighlights();
+      if(!played){
+       begin.disabled=false;
+       begin.textContent="TAP TO PLAY INTRODUCTION";
+       return;
+      }
       localStorage.setItem("summonRngAwakeningSeen_v1", "true");
       awakening.classList.remove("show");
       awakening.setAttribute("aria-hidden", "true");
       unlockGame(chosenName, authRecord.creator);
-     }, {once:true});
+     }, {once:false});
     });
    } else {
     unlockGame(chosenName, authRecord.creator);
@@ -3923,12 +3949,15 @@ window.setInterval(()=>{
      gate.style.display="none";awakening.classList.add("show");awakening.setAttribute("aria-hidden","false");
      playAwakeningNarration().then(()=>{
       const begin=document.getElementById("awakeningBegin");
-      begin.disabled=false;begin.textContent="BEGIN YOUR JOURNEY";
-      begin.addEventListener("click",()=>{
+      begin.disabled=false;begin.textContent="PLAY INTRODUCTION";
+      begin.addEventListener("click",async()=>{
+       begin.disabled=true;begin.textContent="THE STORY BEGINS...";
+       const played=await playAwakeningAudioWithHighlights();
+       if(!played){begin.disabled=false;begin.textContent="TAP TO PLAY INTRODUCTION";return;}
        localStorage.setItem("summonRngAwakeningSeen_v1","true");
        awakening.classList.remove("show");awakening.setAttribute("aria-hidden","true");
        unlockGame(autoAuth.username,autoAuth.creator);
-      },{once:true});
+      },{once:false});
      });
     }else unlockGame(autoAuth.username,autoAuth.creator);
    }else unlockGame(autoAuth.username,autoAuth.creator);
