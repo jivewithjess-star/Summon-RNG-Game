@@ -4369,6 +4369,12 @@ window.setInterval(()=>{
    const data=await response.json();
    if(!data||!Array.isArray(data.announcements))throw new Error("Announcement feed format is invalid");
    announcements=data.announcements.filter(a=>a&&a.published===true&&typeof a.id==="string"&&typeof a.title==="string"&&typeof a.message==="string"&&["bug-fix","update","event","important"].includes(a.category)).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+   // Opening the news panel counts as viewing the currently published announcements.
+   if(overlay.classList.contains("open")){
+    const seen=safeSeen();
+    announcements.forEach(a=>seen.add(a.id));
+    setSeen(seen);
+   }
    render();
   }catch(error){list.replaceChildren();const status=document.createElement("div");status.className="announcement-status error";status.textContent="Announcements couldn't load right now. Please try again later.";list.append(status);console.warn("Summon RNG announcements:",error);}
  }
