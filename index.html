@@ -776,6 +776,21 @@ html.player-setup-complete #usernameGate{display:none;}
  .announcements-button{top:190px!important;right:10px!important}
 }
 </style>
+
+<style id="summon-rng-orb-bottom-controls-layout-fix">
+/* UI-only spacing correction; no gameplay logic or control behavior changed. */
+.orb-wrap{margin-bottom:48px!important}
+.orb-wrap .orb-ring.r3{inset:-72px!important}
+.tagline,.primary#summon,.hint,.journey-encouragement{position:relative!important;z-index:2!important}
+.auto-stop-control{bottom:48px!important}
+.auto-roll-toggle{bottom:7px!important}
+@media(max-width:520px){
+ .orb-wrap{margin-bottom:42px!important}
+ .orb-wrap .orb-ring.r3{inset:-58px!important}
+ .auto-stop-control{bottom:42px!important}
+ .auto-roll-toggle{bottom:6px!important}
+}
+</style>
 </head>
 <body>
 
