@@ -4264,8 +4264,11 @@ window.setInterval(()=>{
   toastTimer=setTimeout(()=>toast.classList.remove("show"),8500);
  }
  async function syncIdentity(){
-  if(!token()||!username()||localStorage.getItem(USER_KEY)?.toLowerCase()!==username().toLowerCase()){
-   badge.style.display="none";creatorButton.style.display="none";return;
+  const activeName=username();
+  const isCreator=activeName.toLowerCase()==="evdadev";
+  creatorButton.style.display=isCreator?"block":"none";
+  if(!token()||!activeName||localStorage.getItem(USER_KEY)?.toLowerCase()!==activeName.toLowerCase()){
+   badge.style.display="none";return;
   }
   try{
    const data=await api("/api/me");
@@ -4273,8 +4276,8 @@ window.setInterval(()=>{
     badge.textContent="✦ FOUNDER #"+data.founder.rank+" · "+data.founder.title;
     badge.style.display="block";
    }else{badge.style.display="none";}
-   creatorButton.style.display=data.username.toLowerCase()==="evdadev"?"block":"none";
-  }catch(error){badge.style.display="none";creatorButton.style.display="none";}
+   creatorButton.style.display=isCreator?"block":"none";
+  }catch(error){badge.style.display="none";creatorButton.style.display=isCreator?"block":"none";}
  }
  async function heartbeat(){
   if(!token()||localStorage.getItem(USER_KEY)?.toLowerCase()!==username().toLowerCase())return;
