@@ -4956,7 +4956,7 @@ main.screen > .topbar #achievements{
  button.id="onlineLeaderboardButton";button.type="button";button.textContent="🌐 GLOBAL LEADERBOARD";
  const panel=document.createElement("div");
  panel.id="onlineLeaderboardPanel";
- panel.innerHTML='<section class="ol-card" role="dialog" aria-modal="true" aria-label="Global leaderboard"><h2>GLOBAL LEADERBOARD</h2><p>Players ranked by rarest roll, then total rolls, then achievements.</p><div class="ol-actions"><button id="olConnect">CONNECT ACCOUNT</button><button id="olRefresh">REFRESH</button><button id="olClose">CLOSE</button></div><div class="ol-status" id="olStatus">Connect your player account to submit your stats.</div><div style="overflow-x:auto"><table><thead><tr><th>RANK</th><th>PLAYER</th><th>RAREST ROLL</th><th>ROLLS</th><th>ACHIEVEMENTS</th></tr></thead><tbody id="olRows"><tr><td colspan="5">Loading leaderboard…</td></tr></tbody></table></div></section>';
+ panel.innerHTML='<section class="ol-card" role="dialog" aria-modal="true" aria-label="Global leaderboard"><h2>GLOBAL LEADERBOARD</h2><p>Players ranked by rarest roll, then total rolls, then achievements.</p><div class="ol-actions"><button id="olConnect">CONNECT ACCOUNT</button><button id="olRefresh">REFRESH</button><button id="olClose">CLOSE</button></div><div class="ol-status" id="olStatus">Connect your player account to submit your stats.</div><div style="overflow-x:auto"><table><thead><tr><th>RANK</th><th>PLAYER</th><th>RAREST ROLL · BASE CHANCE</th><th>ROLLS</th><th>ACHIEVEMENTS</th></tr></thead><tbody id="olRows"><tr><td colspan="5">Loading leaderboard…</td></tr></tbody></table></div></section>';
  document.body.append(button,panel);
  const $=id=>document.getElementById(id);
  const status=message=>{$("olStatus").textContent=message;};
@@ -5024,7 +5024,12 @@ main.screen > .topbar #achievements{
    if(!data.players?.length){$("olRows").innerHTML='<tr><td colspan="5">No players have submitted scores yet.</td></tr>';return;}
    data.players.forEach((player,index)=>{
     const tr=document.createElement("tr");
-    [index+1,player.username,player.rarest_roll_name,Number(player.total_rolls).toLocaleString(),Number(player.achievements).toLocaleString()].forEach(value=>{const td=document.createElement("td");td.textContent=String(value);tr.appendChild(td);});
+    const rarestName=String(player.rarest_roll_name||"NONE");
+    const rarestTier=tiers.find(tier=>tier.name===rarestName);
+    const baseWeightTotal=tiers.reduce((sum,tier)=>sum+Number(tier.weight||0),0);
+    const baseChance=rarestTier&&baseWeightTotal>0?(Number(rarestTier.weight)/baseWeightTotal)*100:0;
+    const chanceText=baseChance>0?(baseChance<0.000001?baseChance.toExponential(2):baseChance.toFixed(baseChance<0.01?6:2))+"%":"—";
+    [index+1,player.username,rarestName+" ("+chanceText+")",Number(player.total_rolls).toLocaleString(),Number(player.achievements).toLocaleString()].forEach(value=>{const td=document.createElement("td");td.textContent=String(value);tr.appendChild(td);});
     $("olRows").appendChild(tr);
    });
   }catch(error){$("olRows").innerHTML='<tr><td colspan="5">Could not load leaderboard.</td></tr>';status(error.message);}
