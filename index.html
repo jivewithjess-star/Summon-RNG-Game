@@ -4203,6 +4203,114 @@ window.setInterval(()=>{
 </script>
 
 
+
+<style id="summon-rng-founder-whisper-styles">
+#founderTitleBadge{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:15003;display:none;padding:9px 14px;border:1px solid #e8c978aa;border-radius:10px;background:linear-gradient(120deg,#34264d,#172343);color:#ffe8a8;font-size:10px;font-weight:950;letter-spacing:1.1px;box-shadow:0 0 22px #f3d58b22}
+#creatorWhisperButton{position:fixed;right:18px;top:218px;z-index:15003;display:none;padding:10px 14px;border:1px solid #d6b6ff99;border-radius:10px;background:#21183b;color:#f2e7ff;font-size:9px;font-weight:900;letter-spacing:1px;cursor:pointer}
+#creatorWhisperPanel{position:fixed;inset:0;z-index:48000;display:none;align-items:center;justify-content:center;padding:16px;background:#02040fee;backdrop-filter:blur(12px)}
+#creatorWhisperPanel.open{display:flex}
+#creatorWhisperPanel .cw-card{width:min(460px,95vw);padding:24px;border:1px solid #b69bdf99;border-radius:16px;background:#12152c;color:#f0eaff;box-shadow:0 20px 70px #000b}
+#creatorWhisperPanel h2{margin:0 0 8px;font-size:19px;letter-spacing:1.5px}
+#creatorWhisperPanel p{color:#bdb3d5;font-size:11px;line-height:1.5}
+#creatorWhisperPanel input,#creatorWhisperPanel textarea{box-sizing:border-box;width:100%;margin:7px 0;padding:11px;border:1px solid #81749e;border-radius:8px;background:#080d20;color:#fff;font:inherit}
+#creatorWhisperPanel textarea{min-height:100px;resize:vertical}
+#creatorWhisperPanel button{padding:10px 13px;border:1px solid #9c86c5;border-radius:8px;background:#30244b;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+#creatorWhisperStatus{min-height:18px;color:#d9caff;font-size:11px}
+#creatorWhisperToast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60000;width:min(460px,calc(100vw - 30px));padding:15px 18px;border:1px solid #bda2f0;border-radius:13px;background:linear-gradient(135deg,#21183b,#101b38);color:#fff;box-shadow:0 12px 45px #000b;text-align:center;transition:opacity .25s,transform .25s}
+#creatorWhisperToast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){#founderTitleBadge{top:57px;font-size:8px;padding:7px 9px}#creatorWhisperButton{top:205px;right:10px}}
+</style>
+<div id="founderTitleBadge" aria-live="polite"></div>
+<button id="creatorWhisperButton" type="button">✧ CREATOR'S WHISPER</button>
+<div id="creatorWhisperToast" role="status" aria-live="polite"></div>
+<div id="creatorWhisperPanel" aria-hidden="true">
+ <section class="cw-card" role="dialog" aria-modal="true" aria-labelledby="cwTitle">
+  <h2 id="cwTitle">✧ CREATOR'S WHISPER</h2>
+  <p>Send a message to everyone currently online, or enter a username to send it privately.</p>
+  <input id="cwRecipient" maxlength="16" placeholder="Recipient username (leave blank for everyone)">
+  <textarea id="cwMessage" maxlength="500" placeholder="Write your message…"></textarea>
+  <div id="creatorWhisperStatus" role="status"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+   <button id="cwSend" type="button">SEND WHISPER</button>
+   <button id="cwClose" type="button">CLOSE</button>
+  </div>
+ </section>
+</div>
+<script id="summon-rng-founder-whisper-client">
+(()=>{
+ "use strict";
+ const API="https://summon-rng-leaderboard.jivewithjess.workers.dev";
+ const TOKEN_KEY="summonRngOnlineSession_v1",USER_KEY="summonRngOnlineUsername_v1";
+ const $=id=>document.getElementById(id);
+ const badge=$("founderTitleBadge"),creatorButton=$("creatorWhisperButton"),panel=$("creatorWhisperPanel"),toast=$("creatorWhisperToast");
+ if(!badge||!creatorButton||!panel||!toast)return;
+ let lastMessageId=0,toastTimer=null;
+ const token=()=>localStorage.getItem(TOKEN_KEY)||"";
+ const username=()=>String(window.getPlayerUsername?window.getPlayerUsername():window.playerUsername||"").trim();
+ async function api(path,options={}){
+  const headers={"content-type":"application/json",...(options.headers||{})};
+  if(token())headers.authorization="Bearer "+token();
+  const response=await fetch(API+path,{...options,headers});
+  let data={};try{data=await response.json()}catch(e){}
+  if(!response.ok)throw new Error(data.error||"Request failed.");
+  return data;
+ }
+ function showMessage(message){
+  toast.textContent="✧ CREATOR'S WHISPER · "+message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toast.classList.remove("show"),8500);
+ }
+ async function syncIdentity(){
+  if(!token()||!username()||localStorage.getItem(USER_KEY)?.toLowerCase()!==username().toLowerCase()){
+   badge.style.display="none";creatorButton.style.display="none";return;
+  }
+  try{
+   const data=await api("/api/me");
+   if(data.founder&&data.founder.title){
+    badge.textContent="✦ FOUNDER #"+data.founder.rank+" · "+data.founder.title;
+    badge.style.display="block";
+   }else{badge.style.display="none";}
+   creatorButton.style.display=data.username.toLowerCase()==="evdadev"?"block":"none";
+  }catch(error){badge.style.display="none";creatorButton.style.display="none";}
+ }
+ async function heartbeat(){
+  if(!token()||localStorage.getItem(USER_KEY)?.toLowerCase()!==username().toLowerCase())return;
+  try{await api("/api/presence",{method:"POST",body:"{}"});}catch(e){}
+ }
+ async function poll(){
+  if(!token()||localStorage.getItem(USER_KEY)?.toLowerCase()!==username().toLowerCase())return;
+  try{
+   const data=await api("/api/messages?after="+lastMessageId);
+   (data.messages||[]).forEach(message=>{
+    const id=Number(message.id)||0;
+    if(id>lastMessageId)lastMessageId=id;
+    showMessage(String(message.message||""));
+   });
+  }catch(e){}
+ }
+ creatorButton.addEventListener("click",()=>{panel.classList.add("open");panel.setAttribute("aria-hidden","false");$("cwMessage").focus();});
+ $("cwClose").addEventListener("click",()=>{panel.classList.remove("open");panel.setAttribute("aria-hidden","true");});
+ panel.addEventListener("click",event=>{if(event.target===panel){panel.classList.remove("open");panel.setAttribute("aria-hidden","true");}});
+ $("cwSend").addEventListener("click",async()=>{
+  const message=$("cwMessage").value.trim(),recipient=$("cwRecipient").value.trim();
+  const status=$("creatorWhisperStatus");
+  if(!message){status.textContent="Write a message first.";return;}
+  status.textContent="Sending…";
+  try{
+   const data=await api("/api/creator/message",{method:"POST",body:JSON.stringify({message,recipient})});
+   status.textContent=data.type==="broadcast"?"Sent to "+data.sent+" online player(s).":"Private whisper sent.";
+   $("cwMessage").value="";
+  }catch(error){status.textContent=error.message;}
+ });
+ syncIdentity();
+ heartbeat();poll();
+ setInterval(()=>{syncIdentity();heartbeat();},30000);
+ setInterval(poll,8000);
+ window.addEventListener("storage",event=>{if(event.key===TOKEN_KEY||event.key===USER_KEY)syncIdentity();});
+})();
+</script>
+
 <div class="announcements-overlay" id="announcementsOverlay" aria-hidden="true">
  <section class="announcements-panel" role="dialog" aria-modal="true" aria-labelledby="announcementsTitle">
   <button class="announcements-close" id="announcementsClose" type="button" aria-label="Close announcements">×</button>
@@ -4220,10 +4328,10 @@ window.setInterval(()=>{
  const list=document.getElementById("announcementList");
  const newTag=document.getElementById("announcementsNew");
  if(!button||!overlay||!close||!list)return;
- const SEEN_KEY="summonRngSeenAnnouncementIds_v1";
  let announcements=[];
- const safeSeen=()=>{try{return new Set(JSON.parse(localStorage.getItem(SEEN_KEY)||"[]"));}catch(e){return new Set();}};
- const setSeen=(ids)=>{try{localStorage.setItem(SEEN_KEY,JSON.stringify([...ids]));}catch(e){}};
+ const seenKey=()=>{const username=String(window.getPlayerUsername?window.getPlayerUsername():window.playerUsername||"").trim().toLowerCase();return "summonRngSeenAnnouncementIds_v1_"+(username?encodeURIComponent(username):"guest");};
+ const safeSeen=()=>{try{return new Set(JSON.parse(localStorage.getItem(seenKey())||"[]"));}catch(e){return new Set();}};
+ const setSeen=(ids)=>{try{localStorage.setItem(seenKey(),JSON.stringify([...ids]));}catch(e){}};
  const categoryName=value=>({"bug-fix":"BUG FIX","update":"UPDATE","event":"EVENT","important":"IMPORTANT"}[value]||"UPDATE");
  function render(){
   const seen=safeSeen();
