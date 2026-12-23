@@ -3682,6 +3682,8 @@ window.setInterval(()=>{
   window.playerRole = window.isGameCreator ? "GAME CREATOR" : "PLAYER";
   window.getPlayerTitle = () => window.isGameCreator ? "GAME CREATOR" : (window.playerTitle || "");
   if (typeof window.updateCreatorAdminAccess === "function") window.updateCreatorAdminAccess();
+  // Wake account-dependent features immediately after successful game login.
+  window.dispatchEvent(new Event("summonrng:identitychange"));
   gate.style.display = "none";
   document.documentElement.classList.add("player-setup-complete");
   input.blur(); passwordInput.blur(); confirmInput.blur();
@@ -4121,7 +4123,8 @@ window.setInterval(()=>{
  };
  window.updateCreatorAdminAccess = () => {
   const allowed = isCreator();
-  button.hidden = true; // Admin recognition stays active; panel UI is intentionally disabled.
+  // Reveal the panel control only after the local account gate verifies Creator access.
+  button.hidden = !allowed;
   if (!allowed) setEnabled(false);
  };
  const rollSelect=document.getElementById("creatorForceRollSelect");
@@ -4197,7 +4200,8 @@ window.setInterval(()=>{
   const savedName = localStorage.getItem("summonRngPlayerUsername") || "";
   const activeName = String(window.getPlayerUsername ? window.getPlayerUsername() : window.playerUsername || "");
   const allowed = !!savedAuth && savedAuth.creator === true && savedAuth.username === savedName && savedName === activeName;
-  if (!allowed) { window.isGameCreator = false; window.playerRole = "PLAYER"; setEnabled(false); button.hidden = true; }
+  if (!allowed) { window.isGameCreator = false; window.playerRole = "PLAYER"; setEnabled(false); }
+  button.hidden = !allowed;
  });
 })();
 </script>
@@ -4308,11 +4312,13 @@ window.setInterval(()=>{
    $("cwMessage").value="";
   }catch(error){status.textContent=error.message;}
  });
+ window.syncSummonRngWhisperIdentity=syncIdentity;
  syncIdentity();
  heartbeat();poll();
- setInterval(()=>{syncIdentity();heartbeat();},30000);
+ window.addEventListener("summonrng:identitychange",()=>{syncIdentity();heartbeat();poll();});
+ setInterval(()=>{syncIdentity();heartbeat();},15000);
  setInterval(poll,8000);
- window.addEventListener("storage",event=>{if(event.key===TOKEN_KEY||event.key===USER_KEY)syncIdentity();});
+ window.addEventListener("storage",event=>{if(event.key===TOKEN_KEY||event.key===USER_KEY){syncIdentity();heartbeat();poll();}});
 })();
 </script>
 
