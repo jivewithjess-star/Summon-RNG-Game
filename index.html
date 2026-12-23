@@ -762,6 +762,20 @@ html.player-setup-complete #usernameGate{display:none;}
 @media(max-width:600px){.announcements-button{top:170px;right:10px;left:auto;padding:9px 10px;font-size:8px}.announcements-panel{padding:27px 14px 16px}.announcement-card{padding:12px}}
 </style>
 
+
+<style id="summon-rng-right-button-placement-fix">
+/* UI-only correction: restore the requested right-side button order. */
+#onlineLeaderboardButton{top:122px!important;right:18px!important;left:auto!important}
+#creatorWhisperButton{top:170px!important;right:18px!important;left:auto!important}
+.announcements-button{top:218px!important;right:18px!important;left:auto!important}
+/* The obsolete Creator Admin toggle must not appear in the player interface. */
+#creatorAdminToggle{display:none!important;visibility:hidden!important;pointer-events:none!important}
+@media(max-width:600px){
+ #onlineLeaderboardButton{top:102px!important;right:10px!important}
+ #creatorWhisperButton{top:146px!important;right:10px!important}
+ .announcements-button{top:190px!important;right:10px!important}
+}
+</style>
 </head>
 <body>
 
