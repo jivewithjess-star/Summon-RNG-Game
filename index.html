@@ -4247,6 +4247,8 @@ window.setInterval(()=>{
  let lastMessageId=0,toastTimer=null;
  const token=()=>localStorage.getItem(TOKEN_KEY)||"";
  const username=()=>String(window.getPlayerUsername?window.getPlayerUsername():window.playerUsername||"").trim();
+ const cursorKey=()=>"summonRngWhisperCursor_v1_"+encodeURIComponent(username().toLowerCase());
+ try{lastMessageId=Number(localStorage.getItem(cursorKey())||0)||0;}catch(e){}
  async function api(path,options={}){
   const headers={"content-type":"application/json",...(options.headers||{})};
   if(token())headers.authorization="Bearer "+token();
@@ -4284,7 +4286,7 @@ window.setInterval(()=>{
    const data=await api("/api/messages?after="+lastMessageId);
    (data.messages||[]).forEach(message=>{
     const id=Number(message.id)||0;
-    if(id>lastMessageId)lastMessageId=id;
+    if(id>lastMessageId){lastMessageId=id;try{localStorage.setItem(cursorKey(),String(lastMessageId));}catch(e){}}
     showMessage(String(message.message||""));
    });
   }catch(e){}
