@@ -4417,6 +4417,30 @@ window.setInterval(()=>{
 </script>
 
 </body>
+
+<style id="summon-rng-final-layout-correction">
+/* Final UI-only layout correction. Existing game mechanics and controls remain unchanged. */
+/* Keep the headline above the fixed center orb and its outer rings. */
+.home .eyebrow{
+ position:fixed!important;
+ top:calc(50% - 218px)!important;
+ left:50%!important;
+ transform:translateX(-50%)!important;
+ width:min(92vw,760px)!important;
+ margin:0!important;
+ z-index:5!important;
+ text-align:center!important;
+ pointer-events:none!important;
+}
+@media(max-width:600px){
+ .home .eyebrow{top:calc(50% - 185px)!important;width:94vw!important;letter-spacing:3px!important}
+}
+/* The page screen is its own stacking context; lift it above the journey panel
+   so the News & Announcements control is not hidden behind that panel. */
+main.screen{z-index:100!important}
+.journey-tracker{z-index:90!important}
+.announcements-button{z-index:10005!important}
+</style>
 </html>
 <style>
 .topbar{
